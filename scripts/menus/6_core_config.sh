@@ -7,14 +7,14 @@ __IS_MODULE_6_CORECONFIG_LOADED=1
 YAMLSDIR="$CRASHDIR"/yamls
 JSONSDIR="$CRASHDIR"/jsons
 
-#导入订阅、配置文件相关
-setrules(){ #自定义规则
+# Import subscription and configuration related
+setrules(){ # Custom rules
 	set_rule_type(){
 		echo "-----------------------------------------------"
-		echo -e "\033[33m请选择规则类型\033[0m"
+		echo -e "\033[33mPlease select the rule type\033[0m"
 		echo $rule_type | awk -F ' ' '{for(i=1;i<=NF;i++){print i" "$i}}'
-		echo -e " 0 返回上级菜单"
-		read -p "请输入对应数字 > " num
+		echo -e " 0 Back to previous menu"
+		read -p "Please enter the corresponding number > " num
 		case "$num" in
 		0) ;;
 		[0-9]*)
@@ -23,8 +23,8 @@ setrules(){ #自定义规则
 			else
 				rule_type_set=$(echo $rule_type|cut -d' ' -f$num)
 				echo "-----------------------------------------------"
-				echo -e "\033[33m请输入规则语句，可以是域名、泛域名、IP网段或者其他匹配规则类型的内容\033[0m"
-				read -p "请输入对应规则 > " rule_state_set
+				echo -e "\033[33mPlease enter the rule statement, which can be a domain name, wildcard domain, IP range, or other matching rule types\033[0m"
+				read -p "Please enter the rule > " rule_state_set
 				[ -n "$rule_state_set" ] && set_group_type || errornum
 			fi
 		;;
@@ -35,11 +35,11 @@ setrules(){ #自定义规则
 	}
 	set_group_type(){
 		echo "-----------------------------------------------"
-		echo -e "\033[36m请选择具体规则\033[0m"
-		echo -e "\033[33m此处规则读取自现有配置文件，如果你后续更换配置文件时运行出错，请尝试重新添加\033[0m"
+		echo -e "\033[36mPlease select a specific rule\033[0m"
+		echo -e "\033[33mThese rules are read from the existing configuration file. If errors occur after changing config files, try re-adding them\033[0m"
 		echo $rule_group | awk -F '#' '{for(i=1;i<=NF;i++){print i" "$i}}'
-		echo -e " 0 返回上级菜单"
-		read -p "请输入对应数字 > " num
+		echo -e " 0 Back to previous menu"
+		read -p "Please enter the corresponding number > " num
 		case "$num" in
 		0) ;;
 		[0-9]*)
@@ -51,7 +51,7 @@ setrules(){ #自定义规则
 				[ -n "$(echo IP-CIDR SRC-IP-CIDR IP-CIDR6|grep "$rule_type_set")" ] && rule_all="${rule_all},no-resolve"
 				echo "$rule_all" >> "$YAMLSDIR"/rules.yaml
 				echo "-----------------------------------------------"
-				echo -e "\033[32m添加成功！\033[0m"
+				echo -e "\033[32mAdded successfully!\033[0m"
 			fi
 		;;
 		*)
@@ -60,12 +60,12 @@ setrules(){ #自定义规则
 		esac
 	}
 	del_rule_type(){
-		echo -e "输入对应数字即可移除相应规则:"
+		echo -e "Enter the corresponding number to remove the rule:"
 		sed -i '/^ *$/d; /^#/d' "$YAMLSDIR"/rules.yaml
 		cat "$YAMLSDIR"/rules.yaml | grep -Ev '^#' | awk -F "#" '{print " "NR" "$1$2$3}'
 		echo "-----------------------------------------------"
-		echo -e " 0 返回上级菜单"
-		read -p "请输入对应数字 > " num
+		echo -e " 0 Back to previous menu"
+		read -p "Please enter the corresponding number > " num
 		case "$num" in
 		0)	;;
 		'')	;;
@@ -85,17 +85,17 @@ setrules(){ #自定义规则
 		get_save http://127.0.0.1:${db_port}/proxies | sed 's/:{/!/g' | awk -F '!' '{for(i=1;i<=NF;i++) print $i}' | grep -aE '"Selector|URLTest|LoadBalance"' | grep -aoE '"name":.*"now":".*",' | awk -F '"' '{print "#"$4}' | tr -d '\n'
 	}
 	echo "-----------------------------------------------"
-	echo -e "\033[33m你可以在这里快捷管理自定义规则\033[0m"
-	echo -e "如需批量操作，请手动编辑：\033[36m $YAMLSDIR/rules.yaml\033[0m"
-	echo -e "\033[33msingbox和clash共用此处规则，可无缝切换！\033[0m"
-	echo -e "大量规则请尽量使用rule-set功能添加，\033[31m此处过量添加可能导致启动卡顿！\033[0m"
+	echo -e "\033[33mYou can quickly manage custom rules here\033[0m"
+	echo -e "For batch operations, please manually edit: \033[36m $YAMLSDIR/rules.yaml\033[0m"
+	echo -e "\033[33mSingbox and Clash share these rules for seamless switching!\033[0m"
+	echo -e "For a large number of rules, please use the rule-set feature. \033[31mExcessive additions here may cause startup lag!\033[0m"
 	echo "-----------------------------------------------"
-	echo -e " 1 新增自定义规则"
-	echo -e " 2 移除自定义规则"
-	echo -e " 3 清空规则列表"
-	echo "$crashcore" | grep -q 'singbox' || echo -e " 4 配置节点绕过:	\033[36m$proxies_bypass\033[0m"
-	echo -e " 0 返回上级菜单"
-	read -p "请输入对应数字 > " num
+	echo -e " 1 Add custom rule"
+	echo -e " 2 Remove custom rule"
+	echo -e " 3 Clear rule list"
+	echo "$crashcore" | grep -q 'singbox' || echo -e " 4 Configure node bypass:	\033[36m$proxies_bypass\033[0m"
+	echo -e " 0 Back to previous menu"
+	read -p "Please enter the corresponding number > " num
 	case "$num" in
 	0)
 	;;
@@ -110,22 +110,22 @@ setrules(){ #自定义规则
 		if [ -s "$YAMLSDIR"/rules.yaml ];then
 			del_rule_type
 		else
-			echo -e "请先添加自定义规则！"
+			echo -e "Please add custom rules first!"
 			sleep 1
 		fi
 		setrules
 	;;
 	3)
-		read -p "确认清空全部自定义规则？(1/0) > " res
+		read -p "Confirm clearing all custom rules? (1/0) > " res
 		[ "$res" = "1" ] && sed -i '/^\s*[^#]/d' "$YAMLSDIR"/rules.yaml
 		setrules
 	;;
 	4)
 		echo "-----------------------------------------------"
 		if [ "$proxies_bypass" = "OFF" ];then
-			echo -e "\033[33m本功能会自动将当前配置文件中的节点域名或IP设置为直连规则以防止出现双重流量！\033[0m"
-			echo -e "\033[33m请确保下游设备使用的节点与ShellCrash中使用的节点相同，否则无法生效！\033[0m"
-			read -p "启用节点绕过？(1/0) > " res
+			echo -e "\033[33mThis feature automatically sets the node domain or IP in the current config to direct rules to prevent double traffic!\033[0m"
+			echo -e "\033[33mEnsure downstream devices use the same nodes as ShellCrash, otherwise it won't work!\033[0m"
+			read -p "Enable node bypass? (1/0) > " res
 			[ "$res" = "1" ] && proxies_bypass=ON
 		else
 			proxies_bypass=OFF
@@ -139,28 +139,28 @@ setrules(){ #自定义规则
 	;;
 	esac
 }
-setgroups(){ #自定义clash策略组
+setgroups(){ # Custom Clash proxy groups
 	set_group_type(){
 		echo "-----------------------------------------------"
-		echo -e "\033[33m注意策略组名称必须和【自定义规则】或【自定义节点】功能中指定的策略组一致！\033[0m"
-		echo -e "\033[33m建议先创建策略组，之后可在【自定义规则】或【自定义节点】功能中智能指定\033[0m"
-		echo -e "\033[33m如需在当前策略组下添加节点，请手动编辑$YAMLSDIR/proxy-groups.yaml\033[0m"
-		read -p "请输入自定义策略组名称(不支持纯数字且不要包含特殊字符！) > " new_group_name
+		echo -e "\033[33mNote: Group name must match the policy group specified in [Custom Rules] or [Custom Nodes]!\033[0m"
+		echo -e "\033[33mSuggestion: Create the policy group first, then intelligently specify it in custom rules/nodes.\033[0m"
+		echo -e "\033[33mTo add nodes under the current group, manually edit $YAMLSDIR/proxy-groups.yaml\033[0m"
+		read -p "Enter custom policy group name (no numbers only, no special characters!) > " new_group_name
 		echo "-----------------------------------------------"
-		echo -e "\033[32m请选择策略组【$new_group_name】的类型！\033[0m"
+		echo -e "\033[32mPlease select the type for group [$new_group_name]!\033[0m"
 		echo $group_type_cn | awk '{for(i=1;i<=NF;i++){print i" "$i}}'
-		read -p "请输入对应数字 > " num
+		read -p "Please enter the corresponding number > " num
 		new_group_type=$(echo $group_type | awk '{print $'"$num"'}')
 		if [ "$num" = "1" ];then
 			unset new_group_url interval
 		else
-			read -p "请输入测速地址，回车则默认使用https://www.gstatic.com/generate_204 > " new_group_url
+			read -p "Enter speed test URL, press Enter for default https://www.gstatic.com/generate_204 > " new_group_url
 			[ -z "$new_group_url" ] && new_group_url=https://www.gstatic.com/generate_204
 			new_group_url="url: '$new_group_url'"
 			interval="interval: 300"
 		fi
 		set_group_add
-		#添加自定义策略组
+		# Add custom policy group
 		cat >> "$YAMLSDIR"/proxy-groups.yaml <<EOF
   - name: $new_group_name
     type: $new_group_type
@@ -171,18 +171,18 @@ setgroups(){ #自定义clash策略组
 EOF
 		sed -i "/^ *$/d" "$YAMLSDIR"/proxy-groups.yaml
 		echo "-----------------------------------------------"
-		echo -e "\033[32m添加成功！\033[0m"
+		echo -e "\033[32mAdded successfully!\033[0m"
 
 	}
 	set_group_add(){
 		echo "-----------------------------------------------"
-		echo -e "\033[36m请选择想要将本策略添加到的策略组\033[0m"
-		echo -e "\033[32m如需添加到多个策略组，请一次性输入多个数字并用空格隔开\033[0m"
+		echo -e "\033[36mSelect the policy groups you want to add this policy to\033[0m"
+		echo -e "\033[32mTo add to multiple groups, enter multiple numbers separated by spaces\033[0m"
 		echo "-----------------------------------------------"
 		echo $proxy_group | awk -F '#' '{for(i=1;i<=NF;i++){print i" "$i}}'
 		echo "-----------------------------------------------"
-		echo -e " 0 跳过添加"
-		read -p "请输入对应数字(多个用空格隔开) > " char
+		echo -e " 0 Skip adding"
+		read -p "Enter numbers (multiple separated by space) > " char
 		case "$char" in
 		0) ;;
 		*)
@@ -200,21 +200,21 @@ EOF
 		esac
 	}
 	echo "-----------------------------------------------"
-	echo -e "\033[33m你可以在这里快捷管理自定义策略组\033[0m"
-	echo -e "\033[36m如需修改或批量操作，请手动编辑：$YAMLSDIR/proxy-groups.yaml\033[0m"
+	echo -e "\033[33mYou can quickly manage custom policy groups here\033[0m"
+	echo -e "\033[36mFor modifications or batch operations, manually edit: $YAMLSDIR/proxy-groups.yaml\033[0m"
 	echo "-----------------------------------------------"
-	echo -e " 1 添加自定义策略组"
-	echo -e " 2 查看自定义策略组"
-	echo -e " 3 清空自定义策略组"
-	echo -e " 0 返回上级菜单"
-	read -p "请输入对应数字 > " num
+	echo -e " 1 Add custom policy group"
+	echo -e " 2 View custom policy groups"
+	echo -e " 3 Clear custom policy groups"
+	echo -e " 0 Back to previous menu"
+	read -p "Please enter the corresponding number > " num
 	case "$num" in
 	0)
 	;;
 	1)
 		group_type="select url-test fallback load-balance"
-		group_type_cn="手动选择 自动选择 故障转移 负载均衡"
-		proxy_group="$(cat "$YAMLSDIR"/proxy-groups.yaml "$YAMLSDIR"/config.yaml 2>/dev/null | sed "/#自定义策略组开始/,/#自定义策略组结束/d" | grep -Ev '^#' | grep -o '\- name:.*' | sed 's/#.*//' | sed 's/- name: /#/g' | tr -d '\n' | sed 's/#//')"
+		group_type_cn="Manual-Select Auto-Select Fault-Tolerance Load-Balance"
+		proxy_group="$(cat "$YAMLSDIR"/proxy-groups.yaml "$YAMLSDIR"/config.yaml 2>/dev/null | sed "/#Custom Policy Group Start/,/#Custom Policy Group End/d" | grep -Ev '^#' | grep -o '\- name:.*' | sed 's/#.*//' | sed 's/- name: /#/g' | tr -d '\n' | sed 's/#//')"
 		set_group_type
 		setgroups
 	;;
@@ -224,8 +224,8 @@ EOF
 		setgroups
 	;;
 	3)
-		read -p "确认清空全部自定义策略组？(1/0) > " res
-		[ "$res" = "1" ] && echo '#用于添加自定义策略组' > "$YAMLSDIR"/proxy-groups.yaml
+		read -p "Confirm clearing all custom policy groups? (1/0) > " res
+		[ "$res" = "1" ] && echo '#Used for adding custom policy groups' > "$YAMLSDIR"/proxy-groups.yaml
 		setgroups
 	;;
 	*)
@@ -233,15 +233,15 @@ EOF
 	;;
 	esac
 }
-setproxies(){ #自定义clash节点
+setproxies(){ # Custom Clash nodes
 	set_proxy_type(){
 		echo "-----------------------------------------------"
-		echo -e "\033[33m注意节点格式必须是单行,不包括括号,name:必须写在最前,例如：\033[0m"
+		echo -e "\033[33mNote: Node format must be a single line, no brackets, name: must be at the beginning, e.g.:\033[0m"
 		echo -e "\033[36m【name: \"test\", server: 192.168.1.1, port: 12345, type: socks5, udp: true】\033[0m"
-		echo -e "更多写法请参考：\033[32m https://juewuy.github.io/ \033[0m"
-		read -p "请输入节点 > " proxy_state_set
+		echo -e "For more examples, refer to: \033[32m https://juewuy.github.io/ \033[0m"
+		read -p "Please enter node > " proxy_state_set
 		if [ -n "$(echo $proxy_state_set | grep "#" )" ];then
-			echo -e "\033[33m绝对禁止包含【#】号！！！\033[0m"
+			echo -e "\033[33mAbsolutely NO [#] characters allowed!!!\033[0m"
 		elif [ -n "$(echo $proxy_state_set | grep -E "^name:" )" ];then
 			set_group_add
 		else
@@ -250,14 +250,14 @@ setproxies(){ #自定义clash节点
 	}
 	set_group_add(){
 		echo "-----------------------------------------------"
-		echo -e "\033[36m请选择想要将节点添加到的策略组\033[0m"
-		echo -e "\033[32m如需添加到多个策略组，请一次性输入多个数字并用空格隔开\033[0m"
-		echo -e "\033[33m如需自定义策略组，请先使用【管理自定义策略组功能】添加\033[0m"
+		echo -e "\033[36mSelect the policy groups you want to add the node to\033[0m"
+		echo -e "\033[32mTo add to multiple groups, enter multiple numbers separated by spaces\033[0m"
+		echo -e "\033[33mFor custom policy groups, add them using the [Manage Custom Policy Groups] feature first\033[0m"
 		echo "-----------------------------------------------"
 		echo $proxy_group | awk -F '#' '{for(i=1;i<=NF;i++){print i" "$i}}'
 		echo "-----------------------------------------------"
-		echo -e " 0 返回上级菜单"
-		read -p "请输入对应数字(多个用空格隔开) > " char
+		echo -e " 0 Back to previous menu"
+		read -p "Enter numbers (multiple separated by space) > " char
 		case "$char" in
 		0) ;;
 		*)
@@ -268,7 +268,7 @@ setproxies(){ #自定义clash节点
 			if [ -n "$rule_group_add" ];then
 				echo "- {$proxy_state_set}$rule_group_add" >> "$YAMLSDIR"/proxies.yaml
 				echo "-----------------------------------------------"
-				echo -e "\033[32m添加成功！\033[0m"
+				echo -e "\033[32mAdded successfully!\033[0m"
 				unset rule_group_add
 			else
 				errornum
@@ -277,21 +277,21 @@ setproxies(){ #自定义clash节点
 		esac
 	}
 	echo "-----------------------------------------------"
-	echo -e "\033[33m你可以在这里快捷管理自定义节点\033[0m"
-	echo -e "\033[36m如需批量操作，请手动编辑：$YAMLSDIR/proxies.yaml\033[0m"
+	echo -e "\033[33mYou can quickly manage custom nodes here\033[0m"
+	echo -e "\033[36mFor batch operations, manually edit: $YAMLSDIR/proxies.yaml\033[0m"
 	echo "-----------------------------------------------"
-	echo -e " 1 添加自定义节点"
-	echo -e " 2 管理自定义节点"
-	echo -e " 3 清空自定义节点"
-	echo -e " 4 配置节点绕过:	\033[36m$proxies_bypass\033[0m"
-	echo -e " 0 返回上级菜单"
-	read -p "请输入对应数字 > " num
+	echo -e " 1 Add custom node"
+	echo -e " 2 Manage custom nodes"
+	echo -e " 3 Clear custom nodes"
+	echo -e " 4 Configure node bypass:	\033[36m$proxies_bypass\033[0m"
+	echo -e " 0 Back to previous menu"
+	read -p "Please enter the corresponding number > " num
 	case "$num" in
 	0)
 	;;
 	1)
 		proxy_type="DOMAIN-SUFFIX DOMAIN-KEYWORD IP-CIDR SRC-IP-CIDR DST-PORT SRC-PORT GEOIP GEOSITE IP-CIDR6 DOMAIN MATCH"
-		proxy_group="$(cat "$YAMLSDIR"/proxy-groups.yaml "$YAMLSDIR"/config.yaml 2>/dev/null | sed "/#自定义策略组开始/,/#自定义策略组结束/d" | grep -Ev '^#' | grep -o '\- name:.*' | sed 's/#.*//' | sed 's/- name: /#/g' | tr -d '\n' | sed 's/#//')"
+		proxy_group="$(cat "$YAMLSDIR"/proxy-groups.yaml "$YAMLSDIR"/config.yaml 2>/dev/null | sed "/#Custom Policy Group Start/,/#Custom Policy Group End/d" | grep -Ev '^#' | grep -o '\- name:.*' | sed 's/#.*//' | sed 's/- name: /#/g' | tr -d '\n' | sed 's/#//')"
 		set_proxy_type
 		setproxies
 	;;
@@ -299,33 +299,33 @@ setproxies(){ #自定义clash节点
 		echo "-----------------------------------------------"
 		sed -i '/^ *$/d' "$YAMLSDIR"/proxies.yaml 2>/dev/null
 		if [ -s "$YAMLSDIR"/proxies.yaml ];then
-			echo -e "当前已添加的自定义节点为:"
+			echo -e "Current custom nodes added:"
 			cat "$YAMLSDIR"/proxies.yaml | grep -Ev '^#' | awk -F '[,,}]' '{print NR, $1, $NF}' | sed 's/- {//g'
 			echo "-----------------------------------------------"
-			echo -e "\033[33m输入节点对应数字可以移除对应节点\033[0m"
-			read -p "请输入对应数字 > " num
+			echo -e "\033[33mEnter the node number to remove it\033[0m"
+			read -p "Please enter corresponding number > " num
 			if [ $num -le $(cat "$YAMLSDIR"/proxies.yaml | grep -Ev '^#' | wc -l) ];then
 				sed -i "$num{/^\s*[^#]/d}" "$YAMLSDIR"/proxies.yaml
 			else
 				errornum
 			fi
 		else
-			echo -e "请先添加自定义节点！"
+			echo -e "Please add custom nodes first!"
 			sleep 1
 		fi
 		setproxies
 	;;
 	3)
-		read -p "确认清空全部自定义节点？(1/0) > " res
+		read -p "Confirm clearing all custom nodes? (1/0) > " res
 		[ "$res" = "1" ] && sed -i '/^\s*[^#]/d' "$YAMLSDIR"/proxies.yaml 2>/dev/null
 		setproxies
 	;;
 	4)
 		echo "-----------------------------------------------"
 		if [ "$proxies_bypass" = "OFF" ];then
-			echo -e "\033[33m本功能会自动将当前配置文件中的节点域名或IP设置为直连规则以防止出现双重流量！\033[0m"
-			echo -e "\033[33m请确保下游设备使用的节点与ShellCrash中使用的节点相同，否则无法生效！\033[0m"
-			read -p "启用节点绕过？(1/0) > " res
+			echo -e "\033[33mThis feature automatically sets the node domain or IP in current config to direct rules to prevent double traffic!\033[0m"
+			echo -e "\033[33mEnsure downstream devices use the same nodes as ShellCrash, otherwise it won't work!\033[0m"
+			read -p "Enable node bypass? (1/0) > " res
 			[ "$res" = "1" ] && proxies_bypass=ON
 		else
 			proxies_bypass=OFF
@@ -339,7 +339,7 @@ setproxies(){ #自定义clash节点
 	;;
 	esac
 }
-gen_clash_providers(){ #生成clash的providers配置文件
+gen_clash_providers(){ # Generate Clash providers config
 	gen_clash_providers_txt(){
 		if [ -n "$(echo $2|grep -E '^./')" ];then
 			local type=file
@@ -380,23 +380,23 @@ EOF
 	if [ -s "$provider_temp_file" ];then
 		ln -sf "$provider_temp_file" "$TMPDIR"/provider_temp_file
 	else
-		echo -e "\033[33m正在获取在线模版！\033[0m"
+		echo -e "\033[33mFetching online template!\033[0m"
 		get_bin "$TMPDIR"/provider_temp_file "rules/${coretype}_providers/$provider_temp_file"
 		[ -z "$(grep -o 'rules' "$TMPDIR"/provider_temp_file)" ] && {
-			echo -e "\033[31m下载失败，请尝试更换安装源！\033[0m"
+			echo -e "\033[31mDownload failed, please try changing the installation source!\033[0m"
 			. "$CRASHDIR"/menus/9_upgrade.sh && setserver
 			setproviders
 		}
 	fi
-	#生成proxy_providers模块
+	# Generate proxy_providers module
 	mkdir -p "$TMPDIR"/providers
-	#预创建文件并写入对应文件头
+	# Pre-create files and write headers
 	echo 'proxy-providers:' > "$TMPDIR"/providers/providers.yaml
-	#切割模版文件
+	# Cut template file
 	sed -n '/^proxy-groups:/,/^[a-z]/ { /^rule/d; p; }' "$TMPDIR"/provider_temp_file > "$TMPDIR"/providers/proxy-groups.yaml
 	sed -n '/^rule/,$p' "$TMPDIR"/provider_temp_file > "$TMPDIR"/providers/rules.yaml
 	rm -rf "$TMPDIR"/provider_temp_file
-	#生成providers模块
+	# Generate providers module
 	if [ -n "$2" ];then
 		gen_clash_providers_txt $1 $2
 		providers_tags=$1
@@ -411,28 +411,28 @@ EOF
 			echo '  - {name: '${tag}', type: url-test, tolerance: 100, lazy: true, use: ['${tag}']}' >> "$TMPDIR"/providers/proxy-groups.yaml
 		done < "$CRASHDIR"/configs/providers.cfg
 	fi
-	#修饰模版文件并合并
+	# Decorate and merge template files
 	sed -i "s/{providers_tags}/$providers_tags/g" "$TMPDIR"/providers/proxy-groups.yaml
 	cut -c 1- "$TMPDIR"/providers/providers.yaml "$TMPDIR"/providers/proxy-groups.yaml "$TMPDIR"/providers/rules.yaml > "$TMPDIR"/config.yaml
 	rm -rf "$TMPDIR"/providers
-	#调用内核测试
+	# Call kernel test
 	. "$CRASHDIR"/libs/core_tools.sh && core_find && "$TMPDIR"/CrashCore -t -d "$BINDIR" -f "$TMPDIR"/config.yaml
 	if [ "$?" = 0 ];then
-		echo -e "\033[32m配置文件生成成功！\033[0m"
+		echo -e "\033[32mConfig file generated successfully!\033[0m"
 		mkdir -p "$CRASHDIR"/yamls
 		mv -f "$TMPDIR"/config.yaml "$CRASHDIR"/yamls/config.yaml
-		read -p "是否立即启动/重启服务？(1/0) > " res
+		read -p "Start/Restart service now? (1/0) > " res
 		[ "$res" = 1 ] && {
-			start_core && cronset '更新订阅'
+			start_core && cronset 'Update Subscription'
 			exit
 		}
 	else
 		rm -rf "$TMPDIR"/CrashCore
 		rm -rf "$TMPDIR"/config.yaml
-		echo -e "\033[31m生成配置文件出错，请仔细检查输入！\033[0m"
+		echo -e "\033[31mError generating config file, please check your input!\033[0m"
 	fi
 }
-gen_singbox_providers(){ #生成singbox的providers配置文件
+gen_singbox_providers(){ # Generate Singbox providers config
 	gen_singbox_providers_txt(){
 		if [ -n "$(echo $2|grep -E '^./')" ];then
 			cat >> "$TMPDIR"/providers/providers.json <<EOF
@@ -452,7 +452,7 @@ EOF
       "update_interval": "12h",
 EOF
 		fi
-		#通用部分生成
+		# Common part generation
 		[ "$skip_cert" != "OFF" ] && override_tls='true' || override_tls='false'
 		cat >> "$TMPDIR"/providers/providers.json <<EOF
       "health_check": {
@@ -477,17 +477,17 @@ EOF
 	if [ -s "$provider_temp_file" ];then
 		ln -sf "$provider_temp_file" "$TMPDIR"/provider_temp_file
 	else
-		echo -e "\033[33m正在获取在线模版！\033[0m"
+		echo -e "\033[33mFetching online template!\033[0m"
 		get_bin "$TMPDIR"/provider_temp_file "rules/${coretype}_providers/$provider_temp_file"
 		[ -z "$(grep -o 'route' "$TMPDIR"/provider_temp_file)" ] && {
-			echo -e "\033[31m下载失败，请尝试更换安装源！\033[0m"
+			echo -e "\033[31mDownload failed, please try changing the installation source!\033[0m"
 			. "$CRASHDIR"/menus/9_upgrade.sh && setserver
 			setproviders
 		}
 	fi
-	#生成outbound_providers模块
+	# Generate outbound_providers module
 	mkdir -p "$TMPDIR"/providers
-	#预创建文件并写入对应文件头
+	# Pre-create files and write headers
 	cat > "$TMPDIR"/providers/providers.json <<EOF
 {
   "providers": [
@@ -496,7 +496,7 @@ EOF
 {
   "outbounds": [
 EOF
-	#单独指定节点时使用特殊方式
+	# Special handling when specifying single node
 	if [ -n "$2" ];then
 		gen_singbox_providers_txt $1 $2
 		providers_tags=\"$1\"
@@ -511,34 +511,34 @@ EOF
 			echo '{ "tag": "'${tag}'", "type": "urltest", "tolerance": 100, "providers": ["'${tag}'"], "include": ".*" },' >> "$TMPDIR"/providers/outbounds_add.json
 		done < "$CRASHDIR"/configs/providers.cfg
 	fi
-	#修复文件格式
+	# Fix file format
 	sed -i '$s/},/}]}/' "$TMPDIR"/providers/outbounds_add.json
 	sed -i '$s/},/}]}/' "$TMPDIR"/providers/providers.json
-	#使用模版生成outbounds和rules模块
+	# Use template to generate outbounds and rules modules
 	cat "$TMPDIR"/provider_temp_file | sed "s/{providers_tags}/$providers_tags/g" > "$TMPDIR"/providers/outbounds.json
 	rm -rf "$TMPDIR"/provider_temp_file
-	#调用内核测试
+	# Call kernel test
 	. "$CRASHDIR"/libs/core_tools.sh && core_find && "$TMPDIR"/CrashCore merge "$TMPDIR"/config.json -C "$TMPDIR"/providers
 	if [ "$?" = 0 ];then
-		echo -e "\033[32m配置文件生成成功！如果启动超时建议更新里手动安装Singbox-srs数据库常用包！\033[0m"
+		echo -e "\033[32mConfig file generated successfully! If startup times out, manually install Singbox-srs common packages in updates!\033[0m"
 		mkdir -p "$CRASHDIR"/jsons
 		mv -f "$TMPDIR"/config.json "$CRASHDIR"/jsons/config.json
 		rm -rf "$TMPDIR"/providers
-		read -p "是否立即启动/重启服务？(1/0) > " res
+		read -p "Start/Restart service now? (1/0) > " res
 		[ "$res" = 1 ] && {
-			start_core && cronset '更新订阅'
+			start_core && cronset 'Update Subscription'
 			exit
 		}
 	else
-		echo -e "\033[31m生成配置文件出错，请仔细检查输入！\033[0m"
+		echo -e "\033[31mError generating config file, please check your input!\033[0m"
 		rm -rf "$TMPDIR"/CrashCore
 		rm -rf "$TMPDIR"/providers
 	fi
 }
-setproviders(){ #自定义providers
+setproviders(){ # Manage custom providers
 	. "$CRASHDIR"/libs/set_cron.sh
 	. "$CRASHDIR"/libs/web_get_bin.sh 
-	#获取模版名称
+	# Get template name
 	if [ -z "$(grep "provider_temp_${coretype}" "$CRASHDIR"/configs/ShellCrash.cfg)" ];then
 		provider_temp_des=$(sed -n "1 p" "$CRASHDIR"/configs/${coretype}_providers.list | awk '{print $1}')
 	else
@@ -547,23 +547,23 @@ setproviders(){ #自定义providers
 		[ -z "$provider_temp_des" ] && provider_temp_des=$provider_temp_file
 	fi
 	echo "-----------------------------------------------"
-	echo -e "\033[33m你可以在这里快捷管理与生成自定义的providers服务商\033[0m"
-	echo -e "\033[33m支持在线及本地的Yaml格式配置导入\033[0m"
+	echo -e "\033[33mYou can quickly manage and generate custom providers here\033[0m"
+	echo -e "\033[33mSupports online and local Yaml format config imports\033[0m"
 	[ -s "$CRASHDIR"/configs/providers.cfg ] && {
 		echo "-----------------------------------------------"
-		echo -e "\033[36m输入对应数字可管理providers服务商\033[0m"
+		echo -e "\033[36mEnter number to manage providers\033[0m"
 		cat "$CRASHDIR"/configs/providers.cfg | awk -F "#" '{print " "NR" "$1" "$2}'
 	}
-	echo -e " d \033[31m清空\033[0mproviders服务商列表"
-	echo -e " e \033[33m清理\033[0mproviders目录文件"
+	echo -e " d \033[31mClear\033[0m providers list"
+	echo -e " e \033[33mClean\033[0m providers directory files"
 	echo "-----------------------------------------------"
-	echo -e "\033[36m按照a-b-c的顺序即可完成配置生成\033[0m"
-	echo -e " a \033[36m添加\033[0mproviders服务商/节点"
-	echo -e " b 选择\033[33m规则模版\033[0m     \033[32m$provider_temp_des\033[0m"
-	echo -e " c \033[32m生成\033[0m基于providers的配置文件"
+	echo -e "\033[36mFollow sequence a-b-c to complete configuration generation\033[0m"
+	echo -e " a \033[36mAdd\033[0m provider/node"
+	echo -e " b Select \033[33mrule template\033[0m     \033[32m$provider_temp_des\033[0m"
+	echo -e " c \033[32mGenerate\033[0m config file based on providers"
 	echo "-----------------------------------------------"
-	echo -e " 0 返回上级菜单"
-	read -p "请输入对应字母或数字 > " num
+	echo -e " 0 Back to previous menu"
+	read -p "Enter letter or number > " num
 	case "$num" in
 	0)
 	;;
@@ -574,31 +574,31 @@ setproviders(){ #自定义providers
 			errornum
 		else
 			echo "-----------------------------------------------"
-			echo -e " 1 修改名称：\033[36m$provider_name\033[0m"
-			echo -e " 2 修改链接地址：\033[32m$provider_url\033[0m"
-			echo -e " 3 生成\033[33m仅包含此链接\033[0m的配置文件"
-			echo -e " 4 \033[31m移除此链接\033[0m"
+			echo -e " 1 Modify name: \033[36m$provider_name\033[0m"
+			echo -e " 2 Modify link/path: \033[32m$provider_url\033[0m"
+			echo -e " 3 Generate config file \033[33mcontaining ONLY this link\033[0m"
+			echo -e " 4 \033[31mRemove this link\033[0m"
 			echo "-----------------------------------------------"
-			echo -e " 0 返回上级菜单"
-			read -p "请选择需要执行的操作 > " num
+			echo -e " 0 Back to previous menu"
+			read -p "Select operation > " num
 			case "$num" in
 			0)
 			;;
 			1)
-				read -p "请输入名称或者代号(不可重复,不支持纯数字)  > " name
+				read -p "Enter name or code (no duplicates, no pure numbers)  > " name
 				if [ -n "$name" ] && [ -z "$(echo "$name" | grep -E '^[0-9]+$')" ] && ! grep -q "$name" "$CRASHDIR"/configs/providers.cfg;then
 					sed -i "s|$provider_name $provider_url|$name $provider_url|" "$CRASHDIR"/configs/providers.cfg
 				else
-					echo -e "\033[31m输入错误，请重新输入！\033[0m"
+					echo -e "\033[31mInput error, please re-enter!\033[0m"
 				fi
 			;;
 			2)
-				read -p "请输入链接地址或本地相对路径 > " link
+				read -p "Enter link address or local relative path > " link
 				if [ -n "$(echo $link | grep -E '.*\..*|^\./')" ] && [ -z "$(grep "$link" "$CRASHDIR"/configs/providers.cfg)" ];then
-					link=$(echo $link | sed 's/\&/\\\&/g') #特殊字符添加转义
+					link=$(echo $link | sed 's/\&/\\\&/g') # Escape special characters
 					sed -i "s|$provider_name $provider_url|$provider_name $link|" "$CRASHDIR"/configs/providers.cfg
 				else
-					echo -e "\033[31m输入错误，请重新输入！\033[0m"
+					echo -e "\033[31mInput error, please re-enter!\033[0m"
 				fi
 			;;
 			3)
@@ -617,65 +617,65 @@ setproviders(){ #自定义providers
 	;;
 	a)
 		echo "-----------------------------------------------"
-		echo -e "支持填写在线的\033[32mYClash订阅地址\033[0m或者\033[32m本地Clash配置文件\033[0m"
-		echo -e "本地配置文件请放在\033[32m$CRASHDIR\033[0m目录下，并填写相对路径如【\033[32m./providers/test.yaml\033[0m】"
+		echo -e "Supports online \033[32mClash subscription URLs\033[0m or \033[32mlocal Clash config files\033[0m"
+		echo -e "Place local files in \033[32m$CRASHDIR\033[0m and enter relative path like 【\033[32m./providers/test.yaml\033[0m】"
 		echo "-----------------------------------------------"
-		read -p "请输入链接地址或本地相对路径 > " link
-		link=$(echo $link | sed 's/ //g') #去空格
+		read -p "Enter link URL or local relative path > " link
+		link=$(echo $link | sed 's/ //g') # Remove spaces
 		[ -n "$(echo $link | grep -E '.*\..*|^\./')" ] && {
-			read -p "请输入名称或代号(不可重复,不支持纯数字) > " name
+			read -p "Enter name or code (no duplicates, no pure numbers) > " name
 			name=$(echo $name | sed 's/ //g')
 			[ -n "$name" ] && [ -z "$(echo "$name" | grep -E '^[0-9]+$')" ] && ! grep -q "$name" "$CRASHDIR"/configs/providers.cfg && {
 				echo "-----------------------------------------------"
-				echo -e "名称：\033[36m$name\033[0m"
-				echo -e "链接地址/路径：\033[32m$link\033[0m"
-				read -p "确认添加？(1/0) > " res
+				echo -e "Name: \033[36m$name\033[0m"
+				echo -e "Link/Path: \033[32m$link\033[0m"
+				read -p "Confirm add? (1/0) > " res
 					[ "$res" = 1 ] && {
 						echo "$name $link" >> "$CRASHDIR"/configs/providers.cfg
-						echo -e "\033[32mproviders已添加！\033[0m"
+						echo -e "\033[32mProvider added!\033[0m"
 					}
 			}
 		}
-		[ "$?" != 0 ] && echo -e "\033[31m输入错误，操作已取消！\033[0m"
+		[ "$?" != 0 ] && echo -e "\033[31mInput error, operation cancelled!\033[0m"
 		sleep 1
 		setproviders
 	;;
 	c)
 		echo "-----------------------------------------------"
 		if [ -s "$CRASHDIR"/configs/providers.cfg ];then
-			echo -e "\033[33msingboxr与mihomo内核的providers配置文件不互通！\033[0m"
+			echo -e "\033[33mProvider config files for Singbox and Mihomo cores are not interchangeable!\033[0m"
 			echo "-----------------------------------------------"
-			read -p "确认生成${coretype}配置文件？(1/0) > " res
+			read -p "Confirm generating ${coretype} config file? (1/0) > " res
 			[ "$res" = "1" ] && {
 				gen_${coretype}_providers
 			}
 		else
-			echo -e "\033[31m你还未添加链接或本地配置文件，请先添加！\033[0m"
+			echo -e "\033[31mNo links or local files added yet, please add them first!\033[0m"
 			sleep 1
 		fi
 		setproviders
 	;;
 	b)
 		echo "-----------------------------------------------"
-		echo -e "当前规则模版为：\033[32m$provider_temp_des\033[0m"
-		echo -e "\033[33m请选择在线模版：\033[0m"
+		echo -e "Current rule template: \033[32m$provider_temp_des\033[0m"
+		echo -e "\033[33mPlease select an online template:\033[0m"
 		echo "-----------------------------------------------"
 		cat "$CRASHDIR"/configs/${coretype}_providers.list | awk '{print " "NR" "$1}'
 		echo "-----------------------------------------------"
-		echo -e " a 使用\033[36m本地模版\033[0m"
+		echo -e " a Use \033[36mlocal template\033[0m"
 		echo "-----------------------------------------------"
-		read -p "请输入对应字母或数字 > " num
+		read -p "Enter letter or number > " num
 		case "$num" in
 		0)
 		;;
 		a)
-			read -p "请输入模版的路径(绝对路径) > " dir
+			read -p "Enter template absolute path > " dir
 			if [ -s $dir ];then
 				provider_temp_file=$dir
 				setconfig provider_temp_${coretype} $provider_temp_file
-				echo -e "\033[32m设置成功！\033[0m"
+				echo -e "\033[32mSetup successful!\033[0m"
 			else
-				echo -e "\033[31m输入错误，找不到对应模版文件！\033[0m"
+				echo -e "\033[31mInput error, template file not found!\033[0m"
 			fi
 			sleep 1
 		;;
@@ -691,13 +691,13 @@ setproviders(){ #自定义providers
 		setproviders
 	;;
 	d)
-		read -p "确认清空全部链接？(1/0) > " res
+		read -p "Confirm clearing all links? (1/0) > " res
 		[ "$res" = "1" ] && rm -rf "$CRASHDIR"/configs/providers.cfg
 		setproviders
 	;;
 	e)
-		echo -e "\033[33m将清空 $CRASHDIR/providers 目录下所有内容\033[0m"
-		read -p "是否继续？(1/0) > " res
+		echo -e "\033[33mThis will clear all content in the $CRASHDIR/providers directory\033[0m"
+		read -p "Continue? (1/0) > " res
 		[ "$res" = "1" ] && rm -rf "$CRASHDIR"/providers
 		setproviders
 	;;
@@ -707,17 +707,17 @@ setproviders(){ #自定义providers
 	esac
 }
 
-set_clash_adv(){ #自定义clash高级规则
+set_clash_adv(){ # Custom Clash advanced rules
 		[ ! -f "$YAMLSDIR"/user.yaml ] && cat > "$YAMLSDIR"/user.yaml <<EOF
-#用于编写自定义设定(可参考https://lancellc.gitbook.io/clash/clash-config-file/general 或 https://docs.metacubex.one/function/general)
-#端口之类请在脚本中修改，否则不会加载
+# Used for custom settings (Reference: https://lancellc.gitbook.io/clash/clash-config-file/general or https://docs.metacubex.one/function/general)
+# Port settings should be modified in the script, otherwise they won't load
 #port: 7890
 EOF
 		[ ! -f "$YAMLSDIR"/others.yaml ] && cat > "$YAMLSDIR"/others.yaml <<EOF
-#用于编写自定义的锚点、入站、proxy-providers、sub-rules、rule-set、script等功能
-#可参考 https://github.com/MetaCubeX/Clash.Meta/blob/Meta/docs/config.yaml 或 https://lancellc.gitbook.io/clash/clash-config-file/an-example-configuration-file
-#此处内容会被添加在配置文件的“proxy-group：”模块的末尾与“rules：”模块之前的位置
-#例如：
+# Used for custom anchors, inbounds, proxy-providers, sub-rules, rule-set, script, etc.
+# Reference: https://github.com/MetaCubeX/Clash.Meta/blob/Meta/docs/config.yaml
+# Content here will be added between "proxy-group:" and "rules:" sections.
+# Example:
 #proxy-providers:
 #rule-providers:
 #sub-rules:
@@ -726,46 +726,46 @@ EOF
 #listeners:
 EOF
 		echo "-----------------------------------------------"
-		echo -e "\033[32m已经创建自定义设定文件：$YAMLSDIR/user.yaml ！\033[0m"
-		echo -e "\033[33m可用于编写自定义的DNS，等功能\033[0m"
+		echo -e "\033[32mCreated custom settings file: $YAMLSDIR/user.yaml !\033[0m"
+		echo -e "\033[33mCan be used for custom DNS and other features\033[0m"
 		echo "-----------------------------------------------"
-		echo -e "\033[32m已经创建自定义功能文件：$YAMLSDIR/others.yaml ！\033[0m"
-		echo -e "\033[33m可用于编写自定义的锚点、入站、proxy-providers、sub-rules、rule-set、script等功能\033[0m"
+		echo -e "\033[32mCreated custom function file: $YAMLSDIR/others.yaml !\033[0m"
+		echo -e "\033[33mCan be used for custom anchors, inbounds, rule-sets, etc.\033[0m"
 		echo "-----------------------------------------------"
-		echo -e "Windows下请\n使用\033[33mWinSCP软件\033[0m进行编辑！\033[0m"
-		echo -e "MacOS下请\n使用\033[33mSecureFX软件\033[0m进行编辑！\033[0m"
-		echo -e "Linux本机可\n使用\033[33mvim\033[0m进行编辑(路由设备可能不显示中文请勿使用)！\033[0m"
+		echo -e "On Windows, please\nuse \033[33mWinSCP software\033[0m to edit!\033[0m"
+		echo -e "On MacOS, please\nuse \033[33mSecureFX software\033[0m to edit!\033[0m"
+		echo -e "On Local Linux,\nuse \033[33mvim\033[0m to edit (avoid if router doesn't display Chinese)!\033[0m"
 }
-set_singbox_adv(){ #自定义singbox配置文件
+set_singbox_adv(){ # Custom Singbox config
 		echo "-----------------------------------------------"
-		echo -e "支持覆盖脚本设置的模块有：\033[0m"
+		echo -e "Modules that support overriding script settings:\033[0m"
 		echo -e "\033[36mlog dns ntp certificate experimental\033[0m"
-		echo -e "支持与内置功能合并(但不可冲突)的模块有：\033[0m"
+		echo -e "Modules that support merging with built-in functions (no conflicts):\033[0m"
 		echo -e "\033[36mendpoints inbounds outbounds providers route services\033[0m"
-		echo -e "将相应json文件放入\033[33m$JSONSDIR\033[0m目录后即可在启动时自动加载"
+		echo -e "Place corresponding JSON files in \033[33m$JSONSDIR\033[0m to auto-load on start"
 		echo "-----------------------------------------------"
-		echo -e "使用前请务必参考配置教程:\033[32;4m https://juewuy.github.io/nWTjEpkSK \033[0m"
+		echo -e "Refer to config tutorial before use: \033[32;4m https://juewuy.github.io/nWTjEpkSK \033[0m"
 }
 
-# 配置文件覆写
+# Config override
 override() {
     while true; do
         [ -z "$rule_link" ] && rule_link=1
         [ -z "$server_link" ] && server_link=1
         echo "-----------------------------------------------"
-        echo -e "\033[30;47m 欢迎使用配置文件覆写功能！\033[0m"
+        echo -e "\033[30;47m Welcome to Config File Override! \033[0m"
         echo "-----------------------------------------------"
-        echo -e " 1 自定义\033[32m端口及秘钥\033[0m"
-        echo -e " 2 管理\033[36m自定义规则\033[0m"
+        echo -e " 1 Custom \033[32mPorts and Secret Key\033[0m"
+        echo -e " 2 Manage \033[36mCustom Rules\033[0m"
         echo "$crashcore" | grep -q 'singbox' || {
-            echo -e " 3 管理\033[33m自定义节点\033[0m"
-            echo -e " 4 管理\033[36m自定义策略组\033[0m"
+            echo -e " 3 Manage \033[33mCustom Nodes\033[0m"
+            echo -e " 4 Manage \033[36mCustom Policy Groups\033[0m"
         }
-        echo -e " 5 \033[32m自定义\033[0m高级功能"
-        [ "$disoverride" != 1 ] && echo -e " 9 \033[33m禁用\033[0m配置文件覆写"
+        echo -e " 5 \033[32mCustom\033[0m Advanced Features"
+        [ "$disoverride" != 1 ] && echo -e " 9 \033[33mDisable\033[0m Config Override"
         echo "-----------------------------------------------"
-        [ "$inuserguide" = 1 ] || echo -e " 0 返回上级菜单"
-        read -p "请输入对应数字 > " num
+        [ "$inuserguide" = 1 ] || echo -e " 0 Back to previous menu"
+        read -p "Please enter the corresponding number > " num
         case "$num" in
         "" | 0)
             break
@@ -773,8 +773,8 @@ override() {
         1)
             if [ -n "$(pidof CrashCore)" ]; then
                 echo "-----------------------------------------------"
-                echo -e "\033[33m检测到服务正在运行，需要先停止服务！\033[0m"
-                read -p "是否停止服务？(1/0) > " res
+                echo -e "\033[33mService is running, must stop it first!\033[0m"
+                read -p "Stop service? (1/0) > " res
                 if [ "$res" = "1" ]; then
                     "$CRASHDIR"/start.sh stop
                     setport
@@ -798,17 +798,17 @@ override() {
             ;;
         9)
             echo "-----------------------------------------------"
-            echo -e "\033[33m此功能可能会导致严重问题！启用后脚本中大部分功能都将禁用！！！\033[0m"
-            echo -e "如果你不是非常了解$crashcore的运行机制，切勿开启！\033[0m"
-            echo -e "\033[33m继续后如出现任何问题，请务必自行解决，一切提问恕不受理！\033[0m"
+            echo -e "\033[33mThis feature may cause serious issues! Most script features will be disabled!!!\033[0m"
+            echo -e "Do NOT enable unless you fully understand $crashcore mechanism!\033[0m"
+            echo -e "\033[33mProceeding means you handle any issues yourself; no support will be provided!\033[0m"
             echo "-----------------------------------------------"
             sleep 2
-            read -p "我确认遇到问题可以自行解决[1/0] > " res
+            read -p "I confirm I can solve issues myself [1/0] > " res
             [ "$res" = '1' ] && {
                 disoverride=1
                 setconfig disoverride $disoverride
                 echo "-----------------------------------------------"
-                echo -e "\033[32m设置成功！\033[0m"
+                echo -e "\033[32mSetup successful!\033[0m"
             }
             ;;
         *)
@@ -820,126 +820,126 @@ override() {
     done
 }
 
-gen_link_config(){ #选择在线规则
+gen_link_config(){ # Select online rules
 	echo "-----------------------------------------------"
-	echo 当前使用规则为：$(grep -aE '^5' "$CRASHDIR"/configs/servers.list | sed -n ""$rule_link"p" | awk '{print $2}')
+	echo Current rule used: $(grep -aE '^5' "$CRASHDIR"/configs/servers.list | sed -n ""$rule_link"p" | awk '{print $2}')
 	grep -aE '^5' "$CRASHDIR"/configs/servers.list | awk '{print " "NR"	"$2$4}'
 	echo "-----------------------------------------------"
-	echo 0 返回上级菜单
-	read -p "请输入对应数字 > " num
+	echo 0 Back to previous menu
+	read -p "Enter corresponding number > " num
 	totalnum=$(grep -acE '^5' "$CRASHDIR"/configs/servers.list )
 	if [ -z "$num" ] || [ "$num" -gt "$totalnum" ];then
 		errornum
 	elif [ "$num" = 0 ];then
 		echo
 	elif [ "$num" -le "$totalnum" ];then
-		#将对应标记值写入配置
+		# Write flag value to config
 		rule_link=$num
 		setconfig rule_link $rule_link
 		echo "-----------------------------------------------"
-		echo -e "\033[32m设置成功！返回上级菜单\033[0m"
+		echo -e "\033[32mSetup successful! Returning to menu\033[0m"
 	fi
 }
-gen_link_server(){ #选择在线服务器
+gen_link_server(){ # Select online server
 	echo "-----------------------------------------------"
-	echo -e "\033[36m以下为互联网采集的第三方服务器，具体安全性请自行斟酌！\033[0m"
-	echo -e "\033[32m感谢以下作者的无私奉献！！！\033[0m"
-	echo 当前使用后端为：$(grep -aE '^3|^4' "$CRASHDIR"/configs/servers.list | sed -n ""$server_link"p" | awk '{print $3}')
+	echo -e "\033[36mThe following are third-party servers; use at your own risk!\033[0m"
+	echo -e "\033[32mThanks to the selfless contribution of these authors!!!\033[0m"
+	echo Current backend used: $(grep -aE '^3|^4' "$CRASHDIR"/configs/servers.list | sed -n ""$server_link"p" | awk '{print $3}')
 	grep -aE '^3|^4' "$CRASHDIR"/configs/servers.list | awk '{print " "NR"	"$3"	"$2}'
 	echo "-----------------------------------------------"
-	echo 0 返回上级菜单
-	read -p "请输入对应数字 > " num
+	echo 0 Back to previous menu
+	read -p "Enter corresponding number > " num
 	totalnum=$(grep -acE '^3|^4' "$CRASHDIR"/configs/servers.list )
 	if [ -z "$num" ] || [ "$num" -gt "$totalnum" ];then
 		errornum
 	elif [ "$num" = 0 ];then
 		echo
 	elif [ "$num" -le "$totalnum" ];then
-		#将对应标记值写入配置
+		# Write flag value to config
 		server_link=$num
 		setconfig server_link $server_link
 		echo "-----------------------------------------------"
-		echo -e "\033[32m设置成功！返回上级菜单\033[0m"
+		echo -e "\033[32mSetup successful! Returning to menu\033[0m"
 	fi
 }
-gen_link_flt(){ #在线生成节点过滤
-	[ -z "$exclude" ] && exclude="未设置"
+gen_link_flt(){ # Online node filtering
+	[ -z "$exclude" ] && exclude="Not Set"
 	echo "-----------------------------------------------"
-	echo -e "\033[33m当前过滤关键字：\033[47;30m$exclude\033[0m"
+	echo -e "\033[33mCurrent filter keywords: \033[47;30m$exclude\033[0m"
 	echo "-----------------------------------------------"
-	echo -e "\033[33m匹配关键字的节点会在导入时被【屏蔽】！！！\033[0m"
-	echo -e "多个关键字可以用\033[30;47m | \033[0m号分隔"
-	echo -e "\033[32m支持正则表达式\033[0m，空格请使用\033[30;47m + \033[0m号替代"
+	echo -e "\033[33mNodes matching these keywords will be [Blocked] during import!!!\033[0m"
+	echo -e "Multiple keywords can be separated by \033[30;47m | \033[0m"
+	echo -e "\033[32mSupports Regex\033[0m, use \033[30;47m + \033[0m for spaces"
 	echo "-----------------------------------------------"
-	echo -e " 000   \033[31m删除\033[0m关键字"
-	echo -e " 回车  取消输入并返回上级菜单"
+	echo -e " 000   \033[31mDelete\033[0m keywords"
+	echo -e " Enter  Cancel and return to menu"
 	echo "-----------------------------------------------"
-	read -p "请输入关键字 > " exclude
+	read -p "Enter keywords > " exclude
 	if [ "$exclude" = '000' ]; then
 		echo "-----------------------------------------------"
 		exclude=''
-		echo -e "\033[31m 已删除节点过滤关键字！！！\033[0m"
+		echo -e "\033[31m Node filter keywords deleted!!!\033[0m"
 	fi
 	setconfig exclude "'$exclude'"
 }
-gen_link_ele(){ #在线生成节点筛选
-	[ -z "$include" ] && include="未设置"
+gen_link_ele(){ # Online node selection
+	[ -z "$include" ] && include="Not Set"
 	echo "-----------------------------------------------"
-	echo -e "\033[33m当前筛选关键字：\033[47;30m$include\033[0m"
+	echo -e "\033[33mCurrent selection keywords: \033[47;30m$include\033[0m"
 	echo "-----------------------------------------------"
-	echo -e "\033[33m仅有匹配关键字的节点才会被【导入】！！！\033[0m"
-	echo -e "多个关键字可以用\033[30;47m | \033[0m号分隔"
-	echo -e "\033[32m支持正则表达式\033[0m，空格请使用\033[30;47m + \033[0m号替代"
+	echo -e "\033[33mONLY nodes matching these keywords will be [Imported]!!!\033[0m"
+	echo -e "Multiple keywords can be separated by \033[30;47m | \033[0m"
+	echo -e "\033[32mSupports Regex\033[0m, use \033[30;47m + \033[0m for spaces"
 	echo "-----------------------------------------------"
-	echo -e " 000   \033[31m删除\033[0m关键字"
-	echo -e " 回车  取消输入并返回上级菜单"
+	echo -e " 000   \033[31mDelete\033[0m keywords"
+	echo -e " Enter  Cancel and return to menu"
 	echo "-----------------------------------------------"
-	read -p "请输入关键字 > " include
+	read -p "Enter keywords > " include
 	if [ "$include" = '000' ]; then
 		echo "-----------------------------------------------"
 		include=''
-		echo -e "\033[31m 已删除节点匹配关键字！！！\033[0m"
+		echo -e "\033[31m Node matching keywords deleted!!!\033[0m"
 	fi
 	setconfig include "'$include'"
 }
-jump_core_config(){ #调用工具下载
+jump_core_config(){ # Call tool download
 	. "$CRASHDIR"/starts/core_config.sh && get_core_config
 	if [ "$?" = 0 ];then
 		if [ "$inuserguide" != 1 ];then
-			read -p "是否启动服务以使配置文件生效？(1/0) > " res
+			read -p "Start service to apply config? (1/0) > " res
 			[ "$res" = 1 ] && start_core || main_menu
 			exit;
 		fi
 	fi
 }
-gen_core_config_link(){ #在线生成工具
+gen_core_config_link(){ # Online generation tool
 	echo "-----------------------------------------------"
-	echo -e "\033[30;47m 欢迎使用在线生成配置文件功能！\033[0m"
+	echo -e "\033[30;47m Welcome to Online Config Generation! \033[0m"
 	echo "-----------------------------------------------"
-	#设置输入循环
+	# Set input loop
 	i=1
 	while [ $i -le 99 ]
 	do
 		echo "-----------------------------------------------"
-		echo -e "\033[33m本功能依赖第三方在线subconverter服务实现，脚本本身不提供任何代理服务！\033[0m"
-		echo -e "\033[31m严禁使用本脚本从事任何非法活动，否则一切后果请自负！\033[0m"
+		echo -e "\033[33mThis feature relies on third-party subconverter services; the script itself provides no proxy services!\033[0m"
+		echo -e "\033[31mUsing this script for illegal activities is strictly prohibited; consequences are your own!\033[0m"
 		echo "-----------------------------------------------"
-		echo -e "支持批量(<=99)导入订阅链接、分享链接"
+		echo -e "Supports batch (<=99) import of subscription/share links"
 		echo "-----------------------------------------------"
-		echo -e " 1 \033[36m开始生成配置文件\033[0m（原文件将被备份）"
-		echo -e " 2 设置\033[31m节点过滤\033[0m关键字 \033[47;30m$exclude\033[0m"
-		echo -e " 3 设置\033[32m节点筛选\033[0m关键字 \033[47;30m$include\033[0m"
-		echo -e " 4 选取在线\033[33m配置规则模版\033[0m"
-		echo -e " 5 \033[0m选取在线生成服务器\033[0m"
-		echo -e " 0 \033[31m撤销输入并返回上级菜单\033[0m"
+		echo -e " 1 \033[36mStart generating config\033[0m (Original will be backed up)"
+		echo -e " 2 Set \033[31mnode filter\033[0m keywords \033[47;30m$exclude\033[0m"
+		echo -e " 3 Set \033[32mnode selection\033[0m keywords \033[47;30m$include\033[0m"
+		echo -e " 4 Select online \033[33mconfig rule template\033[0m"
+		echo -e " 5 Select online generation server\033[0m"
+		echo -e " 0 \033[31mCancel input and return to menu\033[0m"
 		echo "-----------------------------------------------"
-		read -p "请直接输入第${i}个链接或对应数字选项 > " link
-		link=$(echo $link | sed 's/\&/%26/g')   #处理分隔符
+		read -p "Enter link #${i} or select option > " link
+		link=$(echo $link | sed 's/\&/%26/g')   # Handle delimiters
 		test=$(echo $link | grep "://")
-		link=`echo ${link/\#*/''}`   #删除链接附带的注释内容
-		link=`echo ${link/\ \(*\)/''}`   #删除恶心的超链接内容
-		link=`echo ${link/*\&url\=/""}`   #将完整链接还原成单一链接
-		link=`echo ${link/\&config\=*/""}`   #将完整链接还原成单一链接
+		link=`echo ${link/\#*/''}`   # Remove comments in link
+		link=`echo ${link/\ \(*\)/''}`   # Remove hyperlink garbage
+		link=`echo ${link/*\&url\=/""}`   # Restore single link from full URL
+		link=`echo ${link/\&config\=*/""}`   # Restore single link from full URL
 
 		if [ -n "$test" ];then
 			if [ -z "$Url_link" ];then
@@ -952,16 +952,16 @@ gen_core_config_link(){ #在线生成工具
 		elif [ "$link" = '1' ]; then
 			if [ -n "$Url_link" ];then
 				i=100
-				#将用户链接写入配置
+				# Write links to config
 				Url="$Url_link"
 				Https=''
 				setconfig Https
 				setconfig Url "'$Url'"
-				#获取在线yaml文件
+				# Fetch online yaml
 				jump_core_config
 			else
 				echo "-----------------------------------------------"
-				echo -e "\033[31m请先输入订阅或分享链接！\033[0m"
+				echo -e "\033[31mPlease enter a subscription or share link first!\033[0m"
 				sleep 1
 			fi
 
@@ -983,37 +983,37 @@ gen_core_config_link(){ #在线生成工具
 
 		else
 			echo "-----------------------------------------------"
-			echo -e "\033[31m请输入正确的链接或者数字！\033[0m"
+			echo -e "\033[31mPlease enter a valid link or number!\033[0m"
 			sleep 1
 		fi
 	done
 }
-set_core_config_link(){ #直接导入配置
+set_core_config_link(){ # Direct import config
 	echo "-----------------------------------------------"
-	echo -e "\033[32m仅限导入完整的配置文件链接！！！\033[0m"
+	echo -e "\033[32mONLY for importing complete config links!!!\033[0m"
 	echo "-----------------------------------------------"
-	echo -e "注意：\033[31m此功能不兼容“跳过证书验证”功能，部分老旧\n设备可能出现x509报错导致节点不通\033[0m"
-	echo -e "你也可以搭配在线订阅转换网站或者自建SubStore使用"
-	echo "$crashcore" | grep -q 'singbox' &&echo -e "singbox内核建议使用\033[32;4mhttps://subv.jwsc.eu.org/\033[0m转换"
+	echo -e "Note: \033[31mIncompatible with 'Skip Cert Verification'. Old devices\nmay show x509 errors and fail to connect.\033[0m"
+	echo -e "Can also be used with online conversion sites or self-built SubStore."
+	echo "$crashcore" | grep -q 'singbox' && echo -e "Singbox recommended converter: \033[32;4mhttps://subv.jwsc.eu.org/\033[0m"
 	echo "-----------------------------------------------"
-	echo -e "\033[33m0 返回上级菜单\033[0m"
+	echo -e "\033[33m0 Back to previous menu\033[0m"
 	echo "-----------------------------------------------"
-	read -p "请输入完整链接 > " link
+	read -p "Please enter full link > " link
 	test=$(echo $link | grep -iE "tp.*://" )
-	link=`echo ${link/\ \(*\)/''}`   #删除恶心的超链接内容
-	link=`echo ${link//\&/\\\&}`   #处理分隔符
+	link=`echo ${link/\ \(*\)/''}`   # Remove hyperlink garbage
+	link=`echo ${link//\&/\\\&}`   # Handle delimiters
 	if [ -n "$link" -a -n "$test" ];then
 		echo "-----------------------------------------------"
-		echo -e 请检查输入的链接是否正确：
+		echo -e Please check if input link is correct:
 		echo -e "\033[4;32m$link\033[0m"
-		read -p "确认导入配置文件？原配置文件将被备份![1/0] > " res
+		read -p "Confirm import? Original config will be backed up! [1/0] > " res
 			if [ "$res" = '1' ]; then
-				#将用户链接写入配置
+				# Write links to config
 				Url=''
 				Https="$link"
 				setconfig Https "'$Https'"
 				setconfig Url
-				#获取在线yaml文件
+				# Fetch online yaml
 				jump_core_config
 			else
 				set_core_config_link
@@ -1022,51 +1022,51 @@ set_core_config_link(){ #直接导入配置
 		i=
 	else
 		echo "-----------------------------------------------"
-		echo -e "\033[31m请输入正确的配置文件链接地址！！！\033[0m"
-		echo -e "\033[33m仅支持http、https、ftp以及ftps链接！\033[0m"
+		echo -e "\033[31mPlease enter a correct config link address!!!\033[0m"
+		echo -e "\033[33mSupports http, https, ftp, and ftps! \033[0m"
 		sleep 1
 		set_core_config_link
 	fi
 }
 
-#配置文件主界面
+# Config Management Main Interface
 set_core_config(){
 	[ -z "$rule_link" ] && rule_link=1
 	[ -z "$server_link" ] && server_link=1
 	echo "$crashcore" | grep -q 'singbox' && config_path="$JSONSDIR"/config.json || config_path="$YAMLSDIR"/config.yaml
 	echo "-----------------------------------------------"
-	echo -e "\033[30;47m ShellCrash配置文件管理\033[0m"
+	echo -e "\033[30;47m ShellCrash Config Management \033[0m"
 	echo "-----------------------------------------------"
-	echo -e " 1 在线\033[32m生成配置文件\033[0m(基于Subconverter订阅转换)"
+	echo -e " 1 Online \033[32mGenerate Config\033[0m (Subconverter)"
 	if [ -f "$CRASHDIR"/v2b_api.sh ];then
-		echo -e " 2 登录\033[33m获取订阅(推荐！)\033[0m"
+		echo -e " 2 Login to \033[33mGet Subscription (Recommended!)\033[0m"
 	else
-		echo -e " 2 在线\033[33m获取配置文件\033[0m(基于订阅提供者)"
+		echo -e " 2 Online \033[33mGet Config File\033[0m (Subscription Provider)"
 	fi
-	echo -e " 3 本地\033[32m生成配置文件\033[0m(基于内核providers,推荐！)"
-	echo -e " 4 本地\033[33m上传完整配置文件\033[0m"
-	echo -e " 5 设置\033[36m自动更新\033[0m"
-	echo -e " 6 \033[32m自定义\033[0m配置文件"
-	echo -e " 7 \033[33m更新\033[0m配置文件"
-	echo -e " 8 \033[36m还原\033[0m配置文件"
-	echo -e " 9 自定义浏览器UA  \033[32m$user_agent\033[0m"
+	echo -e " 3 Local \033[32mGenerate Config\033[0m (Kernel Providers, Recommended!)"
+	echo -e " 4 Local \033[33mUpload Complete Config\033[0m"
+	echo -e " 5 Set \033[36mAuto Update\033[0m"
+	echo -e " 6 \033[32mCustomize\033[0m Config File"
+	echo -e " 7 \033[33mUpdate\033[0m Config File"
+	echo -e " 8 \033[36mRestore\033[0m Config File"
+	echo -e " 9 Custom Browser UA  \033[32m$user_agent\033[0m"
 	echo "-----------------------------------------------"
-	[ "$inuserguide" = 1 ] || echo -e " 0 返回上级菜单"
-	read -p "请输入对应数字 > " num
+	[ "$inuserguide" = 1 ] || echo -e " 0 Back to previous menu"
+	read -p "Please enter the corresponding number > " num
 	case "$num" in
 	0)
 	;;
 	1)
 		if [ -n "$Url" ];then
 			echo "-----------------------------------------------"
-			echo -e "\033[33m检测到已记录的链接内容：\033[0m"
+			echo -e "\033[33mRecorded link content detected: \033[0m"
 			echo -e "\033[4;32m$Url\033[0m"
 			echo "-----------------------------------------------"
-			read -p "清空链接/追加导入？[1/0] > " res
+			read -p "Clear links/Append import? [1/0] > " res
 			if [ "$res" = '1' ]; then
 				Url_link=""
 				echo "-----------------------------------------------"
-				echo -e "\033[31m链接已清空！\033[0m"
+				echo -e "\033[31mLinks cleared!\033[0m"
 			else
 				Url_link=$Url
 			fi
@@ -1091,7 +1091,7 @@ set_core_config(){
 			coretype=singbox
 			setproviders
 		else
-			echo -e "\033[33msingbox官方内核及Clash基础内核不支持此功能，请先更换内核！\033[0m"
+			echo -e "\033[33mSingbox official and Clash basic cores do not support this; change core first!\033[0m"
 			sleep 1
 			checkupdate && setcore
 		fi
@@ -1099,8 +1099,8 @@ set_core_config(){
 	;;
 	4)
 		echo "-----------------------------------------------"
-		echo -e "\033[33m请将本地配置文件上传到/tmp目录并重命名为config.yaml或者config.json\033[0m"
-		echo -e "\033[32m之后重新运行本脚本即可自动弹出导入提示！\033[0m"
+		echo -e "\033[33mUpload local config to /tmp and rename to config.yaml or config.json\033[0m"
+		echo -e "\033[32mThen run this script again to see the import prompt!\033[0m"
 		exit
 	;;
 	5)
@@ -1119,15 +1119,15 @@ set_core_config(){
 	7)
 		if [ -z "$Url" -a -z "$Https" ];then
 			echo "-----------------------------------------------"
-			echo -e "\033[31m没有找到你的配置文件/订阅链接！请先输入链接！\033[0m"
+			echo -e "\033[31mNo config file/subscription link found! Enter link first!\033[0m"
 			sleep 1
 			set_core_config
 		else
 			echo "-----------------------------------------------"
-			echo -e "\033[33m当前系统记录的链接为：\033[0m"
+			echo -e "\033[33mCurrent recorded link: \033[0m"
 			echo -e "\033[4;32m$Url$Https\033[0m"
 			echo "-----------------------------------------------"
-			read -p "确认更新配置文件？[1/0] > " res
+			read -p "Confirm update config? [1/0] > " res
 			if [ "$res" = '1' ]; then
 				jump_core_config
 			else
@@ -1138,32 +1138,32 @@ set_core_config(){
 	8)
 		if [ ! -f ${config_path}.bak ];then
 			echo "-----------------------------------------------"
-			echo -e "\033[31m没有找到配置文件的备份！\033[0m"
+			echo -e "\033[31mNo config backup found!\033[0m"
 			set_core_config
 		else
 			echo "-----------------------------------------------"
-			echo -e 备份文件共有"\033[32m`wc -l < ${config_path}.bak`\033[0m"行内容，当前文件共有"\033[32m`wc -l < ${config_path}`\033[0m"行内容
-			read -p "确认还原配置文件？此操作不可逆！[1/0] > " res
+			echo -e Backup has "\033[32m`wc -l < ${config_path}.bak`\033[0m" lines, current has "\033[32m`wc -l < ${config_path}`\033[0m" lines
+			read -p "Confirm restore? Action is irreversible! [1/0] > " res
 			if [ "$res" = '1' ]; then
 				mv ${config_path}.bak ${config_path}
 				echo "----------------------------------------------"
-				echo -e "\033[32m配置文件已还原！请手动重启服务！\033[0m"
+				echo -e "\033[32mConfig restored! Please restart service manually!\033[0m"
 				sleep 1
 			else
 				echo "-----------------------------------------------"
-				echo -e "\033[31m操作已取消！返回上级菜单！\033[0m"
+				echo -e "\033[31mOperation cancelled! Returning to menu!\033[0m"
 				set_core_config
 			fi
 		fi
 	;;
 	9)
 		echo "-----------------------------------------------"
-		echo -e "\033[36m如果6-1或者6-2无法正确获取配置文件时可以尝试使用\033[0m"
-		echo -e " 1 使用自动UA"
-		echo -e " 2 不使用UA"
-		echo -e " 3 使用自定义UA：\033[32m$user_agent\033[0m"
+		echo -e "\033[36mTry this if 6-1 or 6-2 fails to get the config correctly\033[0m"
+		echo -e " 1 Use Auto UA"
+		echo -e " 2 No UA"
+		echo -e " 3 Use Custom UA: \033[32m$user_agent\033[0m"
 		echo "-----------------------------------------------"
-		read -p "请输入对应数字 > " num
+		read -p "Enter corresponding number > " num
 		case "$num" in
 		0)
 			user_agent=''
@@ -1175,7 +1175,7 @@ set_core_config(){
 			user_agent='none'
 		;;
 		3)
-			read -p "请输入自定义UA(不要包含空格和特殊符号！) > " text
+			read -p "Enter custom UA (No spaces or special symbols!) > " text
 			[ -n "$text" ] && user_agent="$text"
 		;;
 		*)
