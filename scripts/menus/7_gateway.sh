@@ -8,29 +8,29 @@ __IS_MODULE_7_GATEWAY_LOADED=1
 . "$CRASHDIR"/menus/check_port.sh
 . "$CRASHDIR"/libs/gen_base64.sh
 
-#访问与控制主菜单
+# Access and Control Main Menu
 gateway(){
 	echo "-----------------------------------------------"
-	echo -e "\033[30;47m欢迎使用访问与控制菜单：\033[0m"
+	echo -e "\033[30;47mWelcome to Access & Control Menu:\033[0m"
 	echo "-----------------------------------------------"
-	echo -e " 1 配置\033[33m公网访问防火墙			\033[32m$fw_wan\033[0m"
-	echo -e " 2 配置\033[36mTelegram专属控制机器人		\033[32m$bot_tg_service\033[0m"
-	echo -e " 3 配置\033[36mDDNS自动域名\033[0m"
+	echo -e " 1 Configure \033[33mPublic Network Firewall\033[0m			\033[32m$fw_wan\033[0m"
+	echo -e " 2 Configure \033[36mTelegram Control Bot\033[0m		\033[32m$bot_tg_service\033[0m"
+	echo -e " 3 Configure \033[36mDDNS Dynamic DNS\033[0m"
 	[ "$disoverride" != "1" ] && {
-		echo -e " 4 自定义\033[33m公网Vmess入站\033[0m节点		\033[32m$vms_service\033[0m"
-		echo -e " 5 自定义\033[33m公网ShadowSocks入站\033[0m节点	\033[32m$sss_service\033[0m"
-		echo -e " 6 配置\033[36mTailscale内网穿透\033[0m(限Singbox)	\033[32m$ts_service\033[0m"
-		echo -e " 7 配置\033[36mWireguard客户端\033[0m(限Singbox)	\033[32m$wg_service\033[0m"
+		echo -e " 4 Customize \033[33mPublic Vmess Inbound\033[0m Node		\033[32m$vms_service\033[0m"
+		echo -e " 5 Customize \033[33mPublic SS Inbound\033[0m Node	\033[32m$sss_service\033[0m"
+		echo -e " 6 Configure \033[36mTailscale Intranet\033[0m (Singbox only)	\033[32m$ts_service\033[0m"
+		echo -e " 7 Configure \033[36mWireguard Client\033[0m (Singbox only)	\033[32m$wg_service\033[0m"
 	}
-	echo -e " 0 返回上级菜单"
+	echo -e " 0 Return to Previous Menu"
 	echo "-----------------------------------------------"
-	read -p "请输入对应数字 > " num
+	read -p "Please enter the corresponding number > " num
 	case "$num" in
 	0) ;;
 	1)
         echo "-----------------------------------------------"
         if [ -n "$(pidof CrashCore)" ] && [ "$firewall_mod" = 'iptables' ]; then
-            read -p "需要先停止服务，是否继续？(1/0) > " res
+            read -p "Service needs to stop first, continue? (1/0) > " res
             [ "$res" = 1 ] && "$CRASHDIR"/start.sh stop && set_fw_wan
         else
             set_fw_wan
@@ -57,7 +57,7 @@ gateway(){
 		if echo "$crashcore" | grep -q 'sing';then
 			set_tailscale
 		else
-			echo -e "\033[33m$crashcore内核暂不支持此功能，请先更换内核！\033[0m"
+			echo -e "\033[33m$crashcore core does not support this feature, please change core first!\033[0m"
 			sleep 1
 		fi
 		gateway
@@ -66,7 +66,7 @@ gateway(){
 		if echo "$crashcore" | grep -q 'sing';then
 			set_wireguard
 		else
-			echo -e "\033[33m$crashcore内核暂不支持此功能，请先更换内核！\033[0m"
+			echo -e "\033[33m$crashcore core does not support this feature, please change core first!\033[0m"
 			sleep 1
 		fi
 		gateway
@@ -74,28 +74,28 @@ gateway(){
 	*) errornum ;;
 	esac
 }
-#公网防火墙
+# Public Network Firewall
 set_fw_wan() {
 	[ -z "$fw_wan" ] && fw_wan=ON
 	echo "-----------------------------------------------"
-	echo -e "\033[31m注意：\033[0m如在vps运行，还需在vps安全策略对相关端口同时放行"
+	echo -e "\033[31mNote:\033[0m If running on VPS, you must also allow corresponding ports in VPS security groups"
 	[ -n "$fw_wan_ports" ] && 
-	echo -e "当前手动放行端口：\033[36m$fw_wan_ports\033[0m"
+	echo -e "Currently allowed manual ports: \033[36m$fw_wan_ports\033[0m"
 	[ -n "$vms_port$sss_port" ] && 
-	echo -e "当前自动放行端口：\033[36m$vms_port $sss_port\033[0m"
-	echo -e "默认拦截端口：\033[33m$dns_port,$mix_port,$db_port\033[0m"
+	echo -e "Currently allowed auto ports: \033[36m$vms_port $sss_port\033[0m"
+	echo -e "Default intercepted ports: \033[33m$dns_port,$mix_port,$db_port\033[0m"
 	echo "-----------------------------------------------"
-	echo -e " 1 启用/关闭公网防火墙:	\033[36m$fw_wan\033[0m"
-	echo -e " 2 添加放行端口(可包含默认拦截端口)"
-	echo -e " 3 移除指定手动放行端口"
-	echo -e " 4 清空全部手动放行端口"
-	echo -e " 0 返回上级菜单"
+	echo -e " 1 Enable/Disable Public Firewall:	\033[36m$fw_wan\033[0m"
+	echo -e " 2 Add allowed port (includes default intercepted ports)"
+	echo -e " 3 Remove specific manual allowed port"
+	echo -e " 4 Clear all manual allowed ports"
+	echo -e " 0 Return to Previous Menu"
 	echo "-----------------------------------------------"
-	read -p "请输入对应数字 > " num
+	read -p "Please enter the corresponding number > " num
 	case $num in
 	1)
 		if [ "$fw_wan" = ON ];then
-			read -p "确认关闭防火墙？这会带来极大的安全隐患！(1/0) > " res
+			read -p "Confirm disable firewall? This poses a significant security risk! (1/0) > " res
 			[ "$res" = 1 ] && fw_wan=OFF || fw_wan=ON
 		else
 			fw_wan=ON
@@ -106,13 +106,13 @@ set_fw_wan() {
 	2)
 		port_count=$(echo "$fw_wan_ports" | awk -F',' '{print NF}' )
 		if [ "$port_count" -ge 10 ];then
-			echo -e "\033[31m最多支持设置放行10个端口，请先减少一些！\033[0m"
+			echo -e "\033[31mMaximum 10 allowed ports supported, please remove some first!\033[0m"
 		else
-			read -p "请输入要放行的端口号 > " port
+			read -p "Please enter the port number to allow > " port
 			if echo ",$fw_wan_ports," | grep -q ",$port,";then	
-				echo -e "\033[31m输入错误！请勿重复添加！\033[0m"
+				echo -e "\033[31mInput error! Do not add duplicate ports!\033[0m"
 			elif [ "$port" -lt 1 ] || [ "$port" -gt 65535 ]; then
-				echo -e "\033[31m输入错误！请输入正确的数值(1-65535)！\033[0m"
+				echo -e "\033[31mInput error! Please enter a valid value (1-65535)!\033[0m"
 			else
 				fw_wan_ports=$(echo "$fw_wan_ports,$port" | sed "s/^,//")
 				setconfig fw_wan_ports "$fw_wan_ports"
@@ -122,16 +122,16 @@ set_fw_wan() {
 		set_fw_wan
 	;;
 	3)
-		read -p "请输入要移除的端口号 > " port
+		read -p "Please enter the port number to remove > " port
 		if echo ",$fw_wan_ports," | grep -q ",$port,";then	
 			if [ "$port" -lt 1 ] || [ "$port" -gt 65535 ]; then
-				echo -e "\033[31m输入错误！请输入正确的数值(1-65535)！\033[0m"
+				echo -e "\033[31mInput error! Please enter a valid value (1-65535)!\033[0m"
 			else
 				fw_wan_ports=$(echo ",$fw_wan_ports," | sed "s/,$port//; s/^,//; s/,$//")
 				setconfig fw_wan_ports "$fw_wan_ports"
 			fi
 		else
-			echo -e "\033[31m输入错误！请输入已添加过的端口！\033[0m"
+			echo -e "\033[31mInput error! Please enter a port that has been added!\033[0m"
 		fi
 		sleep 1
 		set_fw_wan
@@ -147,21 +147,21 @@ set_fw_wan() {
 	;;
 	esac
 }
-#tg_BOT相关
+# TG Bot Related
 set_bot_tg_config(){
 	setconfig TG_TOKEN "$TOKEN" "$GT_CFG_PATH"
 	setconfig TG_CHATID "$chat_ID" "$GT_CFG_PATH"
-	#设置机器人快捷命令
+	# Set bot shortcut commands
 	JSON=$(cat <<EOF
 {
   "commands": [
-    {"command": "crash", "description": "呼出ShellCrash菜单"},
-    {"command": "help",  "description": "查看帮助"}
+    {"command": "crash", "description": "Call ShellCrash Menu"},
+    {"command": "help",  "description": "View Help"}
   ]
 }
 EOF
 )
-	TEXT='已完成Telegram机器人设置！'
+	TEXT='Telegram Bot setup complete!'
 	. "$CRASHDIR"/libs/web_json.sh
 	bot_api="https://api.telegram.org/bot$TOKEN"
 	web_json_post "$bot_api/setMyCommands" "$JSON"
@@ -188,16 +188,16 @@ set_bot_tg_service(){
 	setconfig bot_tg_service "$bot_tg_service"
 }
 set_bot_tg(){
-	[ -n "$ts_auth_key" ] && ts_auth_key_info='已设置'
-	[ -n "$TG_CHATID" ] && TG_CHATID_info='已绑定'
+	[ -n "$ts_auth_key" ] && ts_auth_key_info='Set'
+	[ -n "$TG_CHATID" ] && TG_CHATID_info='Bound'
 	echo "-----------------------------------------------"
-	echo -e "\033[31m注意：\033[0m由于网络环境原因，此机器人仅限服务启动时运行！"
+	echo -e "\033[31mNote:\033[0m Due to network environment, this bot only runs when service starts!"
 	echo "-----------------------------------------------"
-	echo -e " 1 启用/关闭TG-BOT服务	\033[32m$bot_tg_service\033[0m"
-	echo -e " 2 TG-BOT绑定设置	\033[32m$TG_CHATID_info\033[0m"
-	echo -e " 0 返回上级菜单 \033[0m"
+	echo -e " 1 Enable/Disable TG-BOT Service	\033[32m$bot_tg_service\033[0m"
+	echo -e " 2 TG-BOT Binding Settings	\033[32m$TG_CHATID_info\033[0m"
+	echo -e " 0 Return to Previous Menu \033[0m"
 	echo "-----------------------------------------------"
-	read -p "请输入对应数字 > " num
+	read -p "Please enter the corresponding number > " num
 	case "$num" in
 	0) ;;
 	1)
@@ -205,14 +205,14 @@ set_bot_tg(){
 		if [ -n "$TG_CHATID" ];then
 			set_bot_tg_service
 		else
-			echo -e "\033[31m请先绑定TG-BOT！\033[0m"
+			echo -e "\033[31mPlease bind TG-BOT first!\033[0m"
 		fi
 		sleep 1
 		set_bot_tg
 	;;
 	2)
 		if [ -n "$chat_ID" ] && [ -n "$push_TG" ] && [ "$push_TG" != 'publictoken' ]; then
-			read -p "检测到已经绑定了TG推送BOT，是否直接使用？(1/0) > " res
+			read -p "Detected existing TG Push BOT, use it directly? (1/0) > " res
 			if [ "$res" = 1 ]; then
 				TOKEN="$push_TG"
 				set_bot_tg_config
@@ -229,25 +229,25 @@ set_bot_tg(){
 	esac		
 }
 
-# 自定义入站
+# Custom Inbound
 set_vmess() {
     while true; do
         echo "-----------------------------------------------"
-        echo -e "\033[31m注意：\033[0m设置的端口会添加到公网访问防火墙并自动放行！\n      脚本只提供基础功能，更多需求请用自定义配置文件功能！"
-        echo -e "      \033[31m切勿用于搭建违法翻墙节点，违者后果自负！\033[0m"
+        echo -e "\033[31mNote:\033[0m Set ports will be added to Public Firewall and auto-allowed!\n      Script only provides basic functions; use custom config for more needs!"
+        echo -e "      \033[31mDo not use to build illegal nodes; you are responsible for consequences!\033[0m"
         echo "-----------------------------------------------"
-        echo -e " 1 \033[32m启用/关闭\033[0mVmess入站	\033[32m$vms_service\033[0m"
+        echo -e " 1 \033[32mEnable/Disable\033[0m Vmess Inbound	\033[32m$vms_service\033[0m"
         echo "-----------------------------------------------"
-        echo -e " 2 设置\033[36m监听端口\033[0m：	\033[36m$vms_port\033[0m"
-        echo -e " 3 设置\033[33mWS-path(可选)\033[0m：	\033[33m$vms_ws_path\033[0m"
-        echo -e " 4 设置\033[36m秘钥-uuid\033[0m：	\033[36m$vms_uuid\033[0m"
-        echo -e " 5 一键生成\033[32m随机秘钥\033[0m"
-        echo -e " 6 设置\033[36m混淆host(可选)\033[0m：	\033[33m$vms_host\033[0m"
+        echo -e " 2 Set \033[36mListening Port\033[0m:	\033[36m$vms_port\033[0m"
+        echo -e " 3 Set \033[33mWS-path (Optional)\033[0m:	\033[33m$vms_ws_path\033[0m"
+        echo -e " 4 Set \033[36mKey-uuid\033[0m:	\033[36m$vms_uuid\033[0m"
+        echo -e " 5 One-click generate \033[32mRandom Key\033[0m"
+        echo -e " 6 Set \033[36mObfuscation Host (Optional)\033[0m:	\033[33m$vms_host\033[0m"
         gen_base64 1 >/dev/null 2>&1 &&
-            echo -e " 7 一键生成\033[32m分享链接\033[0m"
-        echo -e " 0 返回上级菜单 \033[0m"
+            echo -e " 7 One-click generate \033[32mSharing Link\033[0m"
+        echo -e " 0 Return to Previous Menu \033[0m"
         echo "-----------------------------------------------"
-        read -p "请输入对应数字 > " num
+        read -p "Please enter the corresponding number > " num
         case "$num" in
         "" | 0)
             break
@@ -261,13 +261,13 @@ set_vmess() {
                     vms_service=ON
                     setconfig vms_service "$vms_service"
                 else
-                    echo -e "\033[31m请先完成必选设置！\033[0m"
+                    echo -e "\033[31mPlease complete mandatory settings first!\033[0m"
                     sleep 1
                 fi
             fi
             ;;
         2)
-            read -p "请输入端口号(输入0删除) > " text
+            read -p "Enter port number (Enter 0 to delete) > " text
             if [ "$text" = 0 ]; then
                 vms_port=''
                 setconfig vms_port "" "$GT_CFG_PATH"
@@ -279,7 +279,7 @@ set_vmess() {
             fi
             ;;
         3)
-            read -p "请输入ws-path路径(输入0删除) > " text
+            read -p "Enter ws-path (Enter 0 to delete) > " text
             if [ "$text" = 0 ]; then
                 vms_ws_path=''
                 setconfig vms_ws_path "" "$GT_CFG_PATH"
@@ -287,12 +287,12 @@ set_vmess() {
                 vms_ws_path="$text"
                 setconfig vms_ws_path "$text" "$GT_CFG_PATH"
             else
-                echo -e "\033[31m不是合法的path路径，必须以【/】开头！\033[0m"
+                echo -e "\033[31mInvalid path, must start with [/]!\033[0m"
                 sleep 1
             fi
             ;;
         4)
-            read -p "请输入UUID(输入0删除) > " text
+            read -p "Enter UUID (Enter 0 to delete) > " text
             if [ "$text" = 0 ]; then
                 vms_uuid=''
                 setconfig vms_uuid "" "$GT_CFG_PATH"
@@ -300,7 +300,7 @@ set_vmess() {
                 vms_uuid="$text"
                 setconfig vms_uuid "$text" "$GT_CFG_PATH"
             else
-                echo -e "\033[31m不是合法的UUID格式，请重新输入或使用随机生成功能！\033[0m"
+                echo -e "\033[31mInvalid UUID format, please re-enter or use random generator!\033[0m"
                 sleep 1
             fi
             ;;
@@ -310,7 +310,7 @@ set_vmess() {
             sleep 1
             ;;
         6)
-            read -p "请输入免流混淆host(输入0删除) > " text
+            read -p "Enter obfuscation host (Enter 0 to delete) > " text
             if [ "$text" = 0 ]; then
                 vms_host=''
                 setconfig vms_host "" "$GT_CFG_PATH"
@@ -320,7 +320,7 @@ set_vmess() {
             fi
             ;;
         7)
-            read -p "请输入本机公网IP(4/6)或域名 > " host_wan
+            read -p "Enter local public IP (4/6) or Domain > " host_wan
             if [ -n "$host_wan" ] && [ -n "$vms_port" ] && [ -n "$vms_uuid" ]; then
                 [ -n "$vms_ws_path" ] && vms_net=ws
                 vms_json=$(
@@ -341,9 +341,9 @@ EOF
                 )
                 vms_link="vmess://$(gen_base64 "$vms_json")"
                 echo "-----------------------------------------------"
-                echo -e "你的分享链接是(请勿随意分享给他人):\n\033[32m$vms_link\033[0m"
+                echo -e "Your sharing link is (Do not share with others):\n\033[32m$vms_link\033[0m"
             else
-                echo -e "\033[31m请先完成必选设置！\033[0m"
+                echo -e "\033[31mPlease complete mandatory settings first!\033[0m"
             fi
             sleep 1
             ;;
@@ -358,19 +358,19 @@ EOF
 
 set_shadowsocks(){
 	echo "-----------------------------------------------"
-	echo -e "\033[31m注意：\033[0m设置的端口会添加到公网访问防火墙并自动放行！\n      脚本只提供基础功能，更多需求请用自定义配置文件功能！"
-	echo -e "      \033[31m切勿用于搭建违法翻墙节点，违者后果自负！\033[0m"
+	echo -e "\033[31mNote:\033[0m Set ports will be added to Public Firewall and auto-allowed!\n      Script only provides basic functions; use custom config for more needs!"
+	echo -e "      \033[31mDo not use to build illegal nodes; you are responsible for consequences!\033[0m"
 	echo "-----------------------------------------------"
-	echo -e " 1 \033[32m启用/关闭\033[0mShadowSocks入站	\033[32m$sss_service\033[0m"
+	echo -e " 1 \033[32mEnable/Disable\033[0m ShadowSocks Inbound	\033[32m$sss_service\033[0m"
 	echo "-----------------------------------------------"
-	echo -e " 2 设置\033[36m监听端口\033[0m：	\033[36m$sss_port\033[0m"
-	echo -e " 3 选择\033[33m加密协议\033[0m：	\033[33m$sss_cipher\033[0m"
-	echo -e " 4 设置\033[36mpassword\033[0m：	\033[36m$sss_pwd\033[0m"
+	echo -e " 2 Set \033[36mListening Port\033[0m:	\033[36m$sss_port\033[0m"
+	echo -e " 3 Select \033[33mEncryption Protocol\033[0m:	\033[33m$sss_cipher\033[0m"
+	echo -e " 4 Set \033[36mpassword\033[0m:	\033[36m$sss_pwd\033[0m"
 	gen_base64 1 >/dev/null 2>&1 &&
-	echo -e " 5 一键生成分享链接"
-	echo -e " 0 返回上级菜单 \033[0m"
+	echo -e " 5 One-click generate Sharing Link"
+	echo -e " 0 Return to Previous Menu \033[0m"
 	echo "-----------------------------------------------"
-	read -p "请输入对应数字 > " num
+	read -p "Please enter the corresponding number > " num
 	case "$num" in
 	0) ;;
 	1)
@@ -382,14 +382,14 @@ set_shadowsocks(){
 				sss_service=ON
 				setconfig sss_service "$sss_service"
 			else
-				echo -e "\033[31m请先完成必选设置！\033[0m"
+				echo -e "\033[31mPlease complete mandatory settings first!\033[0m"
 				sleep 1
 			fi
 		fi
 		set_shadowsocks
 	;;
 	2)
-		read -p "请输入端口号(输入0删除) > " text
+		read -p "Enter port number (Enter 0 to delete) > " text
 		if [ "$text" = 0 ];then
 			sss_port=''
 			setconfig sss_port "" "$GT_CFG_PATH"
@@ -409,14 +409,14 @@ set_shadowsocks(){
 		echo -e " 4 \033[32maes-256-gcm\033[0m"
 		gen_random 1 >/dev/null && {
 			echo "-----------------------------------------------"
-			echo -e "\033[31m注意：\033[0m2022系列加密必须使用随机生成的password！"
+			echo -e "\033[31mNote:\033[0m 2022 series encryption must use randomly generated passwords!"
 			echo -e " 5 \033[32m2022-blake3-chacha20-poly1305\033[0m"
 			echo -e " 6 \033[32m2022-blake3-aes-128-gcm\033[0m"
 			echo -e " 7 \033[32m2022-blake3-aes-256-gcm\033[0m"
 		}
 		echo "-----------------------------------------------"
-		echo -e " 0 返回上级菜单"
-		read -p "请选择要使用的加密协议 > " num
+		echo -e " 0 Return to Previous Menu"
+		read -p "Select the encryption protocol to use > " num
 		case "$num" in
 		1)
 			sss_cipher=xchacha20-ietf-poly1305
@@ -455,23 +455,23 @@ set_shadowsocks(){
 	;;
 	4)
 		if echo "$sss_cipher" |grep -q '2022-blake3';then
-			echo -e "\033[31m注意：\033[0m2022系列加密必须使用脚本随机生成的password！"
+			echo -e "\033[31mNote:\033[0m 2022 series encryption must use script-generated random passwords!"
 			sleep 1
 		else
-			read -p "请输入秘钥(输入0删除) > " text
+			read -p "Enter key (Enter 0 to delete) > " text
 			[ "$text" = 0 ] && sss_pwd='' || sss_pwd="$text"
 			setconfig sss_pwd "$text" "$GT_CFG_PATH"
 		fi
 		set_shadowsocks
 	;;
 	5)
-		read -p "请输入本机公网IP(4/6)或域名 > " text
+		read -p "Enter local public IP (4/6) or Domain > " text
 		if [ -n "$text" ] && [ -n "$sss_port" ] && [ -n "$sss_cipher" ] && [ -n "$sss_pwd" ];then
 			ss_link="ss://$(gen_base64 "$sss_cipher":"$sss_pwd")@${text}:${sss_port}#ShellCrash_ss_in"
 			echo "-----------------------------------------------"
-			echo -e "你的分享链接是(请勿随意分享给他人):\n\033[32m$ss_link\033[0m"
+			echo -e "Your sharing link is (Do not share with others):\n\033[32m$ss_link\033[0m"
 		else
-			echo -e "\033[31m请先完成必选设置！\033[0m"
+			echo -e "\033[31mPlease complete mandatory settings first!\033[0m"
 		fi
 		sleep 1
 		set_shadowsocks
@@ -479,23 +479,23 @@ set_shadowsocks(){
 	*) errornum ;;
 	esac		
 }
-#自定义端点
+# Custom Endpoint
 set_tailscale(){
 	[ -n "$ts_auth_key" ] && ts_auth_key_info='*********'
 	echo "-----------------------------------------------"
-	echo -e "\033[31m注意：\033[0m脚本默认内核为了节约内存没有编译Tailscale模块\n如需使用请先前往自定义内核更新完整版内核文件！"
-	echo -e "创建秘钥:\033[32;4mhttps://login.tailscale.com/admin/settings/keys\033[0m"
-	echo -e "访问非本机目标需允许通告:\033[32;4mhttps://login.tailscale.com\033[0m"
-	echo -e "访问非本机目标需在终端设置使用Subnet或EXIT-NODE模式"
+	echo -e "\033[31mNote:\033[0m Default core does not compile Tailscale module to save memory\nPlease update to full version core first!"
+	echo -e "Create Key: \033[32;4mhttps://login.tailscale.com/admin/settings/keys\033[0m"
+	echo -e "Access non-local targets needs Announcement: \033[32;4mhttps://login.tailscale.com\033[0m"
+	echo -e "Access non-local targets requires Subnet or EXIT-NODE mode in terminal"
 	echo "-----------------------------------------------"
-	echo -e " 1 \033[32m启用/关闭\033[0mTailscale服务	\033[32m$ts_service\033[0m"
-	echo -e " 2 设置\033[36m秘钥\033[0m(Auth Key)		$ts_auth_key_info"
-	echo -e " 3 通告路由\033[33m内网地址\033[0m(Subnet)	\033[36m$ts_subnet\033[0m"
-	echo -e " 4 通告路由\033[31m全部流量\033[0m(EXIT-NODE)	\033[36m$ts_exit_node\033[0m"
-	echo -e " 5 设置\033[36m设备名称\033[0m(可选)		$ts_hostname"
-	echo -e " 0 返回上级菜单 \033[0m"
+	echo -e " 1 \033[32mEnable/Disable\033[0m Tailscale Service	\033[32m$ts_service\033[0m"
+	echo -e " 2 Set \033[36mKey\033[0m (Auth Key)		$ts_auth_key_info"
+	echo -e " 3 Announce \033[33mIntranet Subnet\033[0m (Subnet)	\033[36m$ts_subnet\033[0m"
+	echo -e " 4 Announce \033[31mAll Traffic\033[0m (EXIT-NODE)	\033[36m$ts_exit_node\033[0m"
+	echo -e " 5 Set \033[36mDevice Name\033[0m (Optional)		$ts_hostname"
+	echo -e " 0 Return to Previous Menu \033[0m"
 	echo "-----------------------------------------------"
-	read -p "请输入对应数字 > " num
+	read -p "Please enter the corresponding number > " num
 	case "$num" in
 	0) ;;
 	1)
@@ -503,13 +503,13 @@ set_tailscale(){
 			[ "$ts_service" = ON ] && ts_service=OFF || ts_service=ON
 			setconfig ts_service "$ts_service"
 		else
-			echo -e "\033[31m请先设置秘钥！\033[0m"
+			echo -e "\033[31mPlease set Key first!\033[0m"
 			sleep 1
 		fi
 		set_tailscale
 	;;
 	2)
-		read -p "请输入秘钥(输入0删除) > " text
+		read -p "Enter Key (Enter 0 to delete) > " text
 		[ "$text" = 0 ] && unset ts_auth_key ts_auth_key_info || ts_auth_key="$text"
 		setconfig ts_auth_key "$ts_auth_key" "$GT_CFG_PATH"
 		set_tailscale
@@ -522,14 +522,14 @@ set_tailscale(){
 	4)
 		[ "$ts_exit_node" = true ] && ts_exit_node=false || {
 			ts_exit_node=true
-			echo -e "\033[31m注意：\033[0m目前exitnode的官方DNS有bug，要么启用域名嗅探并禁用TailscaleDNS，\n要么必须在网页设置Globalname servers为分配的本设备子网IP且启用override"
+			echo -e "\033[31mNote:\033[0m Exitnode official DNS has bugs; either enable sniffing and disable Tailscale DNS,\nor set Global nameservers to device subnet IP and enable override."
 			sleep 3
 		}
 		setconfig ts_exit_node "$ts_exit_node" "$GT_CFG_PATH"
 		set_tailscale
 	;;
 	5)
-		read -p "请输入希望在Tailscale显示的设备名称 > " ts_hostname
+		read -p "Enter device name to show in Tailscale > " ts_hostname
 		setconfig ts_hostname "$ts_hostname" "$GT_CFG_PATH"
 		set_tailscale
 	;;
@@ -541,21 +541,21 @@ set_wireguard(){
 	[ -n "$wg_private_key" ] && wgv_key_info='*********' || unset wgv_key_info
 	[ -n "$wg_pre_shared_key" ] && wgpsk_key_info='*********' || unset wgpsk_key_info
 	echo "-----------------------------------------------"
-	echo -e "\033[31m注意：\033[0m脚本默认内核为了节约内存没有编译WireGuard模块\n如需使用请先前往自定义内核更新完整版内核文件！"
+	echo -e "\033[31mNote:\033[0m Default core does not compile WireGuard module to save memory\nPlease update to full version core first!"
 	echo "-----------------------------------------------"
-	echo -e " 1 \033[32m启用/关闭\033[0mWireguard服务	\033[32m$wg_service\033[0m"
+	echo -e " 1 \033[32mEnable/Disable\033[0m Wireguard Service	\033[32m$wg_service\033[0m"
 	echo "-----------------------------------------------"
-	echo -e " 2 设置\033[36mEndpoint地址\033[0m：		\033[36m$wg_server\033[0m"
-	echo -e " 3 设置\033[36mEndpoint端口\033[0m：		\033[36m$wg_port\033[0m"
-	echo -e " 4 设置\033[36m公钥-PublicKey\033[0m：		\033[36m$wgp_key_info\033[0m"
-	echo -e " 5 设置\033[36m密钥-PresharedKey\033[0m：	\033[36m$wgpsk_key_info\033[0m"
+	echo -e " 2 Set \033[36mEndpoint Address\033[0m:		\033[36m$wg_server\033[0m"
+	echo -e " 3 Set \033[36mEndpoint Port\033[0m:		\033[36m$wg_port\033[0m"
+	echo -e " 4 Set \033[36mPublicKey\033[0m:		\033[36m$wgp_key_info\033[0m"
+	echo -e " 5 Set \033[36mPresharedKey\033[0m:	\033[36m$wgpsk_key_info\033[0m"
 	echo "-----------------------------------------------"
-	echo -e " 6 设置\033[33m私钥-PrivateKey\033[0m：	\033[33m$wgv_key_info\033[0m"
-	echo -e " 7 设置\033[33m组网IPV4地址\033[0m：		\033[33m$wg_ipv4\033[0m"
-	echo -e " 8 可选\033[33m组网IPV6地址\033[0m：	\033[33m$wg_ipv6\033[0m"
-	echo -e " 0 返回上级菜单 \033[0m"
+	echo -e " 6 Set \033[33mPrivateKey\033[0m:	\033[33m$wgv_key_info\033[0m"
+	echo -e " 7 Set \033[33mNetworking IPv4\033[0m:		\033[33m$wg_ipv4\033[0m"
+	echo -e " 8 Optional \033[33mNetworking IPv6\033[0m:	\033[33m$wg_ipv6\033[0m"
+	echo -e " 0 Return to Previous Menu \033[0m"
 	echo "-----------------------------------------------"
-	read -p "请输入对应数字 > " num
+	read -p "Please enter the corresponding number > " num
 	case "$num" in
 	0) ;;
 	1)
@@ -563,13 +563,13 @@ set_wireguard(){
 			[ "$wg_service" = ON ] && wg_service=OFF || wg_service=ON
 			setconfig wg_service "$wg_service"
 		else
-			echo -e "\033[31m请先完成必选设置！\033[0m"
+			echo -e "\033[31mPlease complete mandatory settings first!\033[0m"
 			sleep 1
 		fi
 		set_wireguard
 	;;
 	[1-8])
-		read -p "请输入相应内容(回车或0删除) > " text
+		read -p "Enter content (Enter or 0 to delete) > " text
 		[ "$text" = 0 ] && text=''
 		case "$num" in
 		2)
@@ -607,4 +607,3 @@ set_wireguard(){
 	*) errornum ;;
 	esac		
 }
-
